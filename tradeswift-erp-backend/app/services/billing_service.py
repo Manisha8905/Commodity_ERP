@@ -6,7 +6,7 @@ from sqlalchemy import func
 from sqlalchemy.orm import Session, joinedload
 
 from app.models import Bill, BillLineItem, Contract, Despatch, Party, RateMaster, Tax
-from app.models.enums import BillingStatus, ContractStatus, CustomerType, RateType
+from app.models.enums import BillingStatus, ContractStatus, CustomerType, QtyUnit, RateType
 from app.schemas.bill import BillCreate
 from app.services.contract_service import ContractService
 from app.services.sequence_service import SequenceService
