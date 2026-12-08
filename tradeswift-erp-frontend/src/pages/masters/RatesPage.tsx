@@ -18,9 +18,11 @@ import { DataTable } from '../../components/DataTable'
 import { Modal, FormField, inputClass, Alert } from '../../components/Modal'
 import { Badge } from '../../components/Badge'
 import { useActiveUser } from '../../context/UserContext'
+import { useSelectedCompany } from '../../context/SelectedCompanyContext'
 
 export function RatesPage() {
   const { isAdmin } = useActiveUser()
+  const { company } = useSelectedCompany()
   const [rows, setRows] = useState<RateMaster[]>([])
   const [parties, setParties] = useState<Party[]>([])
   const [commodities, setCommodities] = useState<Commodity[]>([])
@@ -52,7 +54,9 @@ export function RatesPage() {
     try {
       const [r, p, c] = await Promise.all([
         mastersApi.rates.list(),
-        mastersApi.parties.list(),
+        company
+          ? mastersApi.parties.list({ companyId: company.id })
+          : Promise.resolve([] as Party[]),
         mastersApi.commodities.list(),
       ])
       setRows(r)
@@ -63,7 +67,7 @@ export function RatesPage() {
     } finally {
       setLoading(false)
     }
-  }, [])
+  }, [company])
 
   useEffect(() => {
     load()

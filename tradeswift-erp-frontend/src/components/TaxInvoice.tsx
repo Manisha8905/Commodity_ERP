@@ -135,8 +135,15 @@ export function TaxInvoice({ bill }: TaxInvoiceProps) {
   }
 
   const taxTotal = igstAmount + cgstAmount + sgstAmount
-  const grossWithTax = totalBrokerage + taxTotal
-  const netAmount = bill.gross_amount != null ? Number(bill.gross_amount) : Math.round(grossWithTax)
+  // Exact total before round-off (brokerage + tax)
+  const exactGross = totalBrokerage + taxTotal
+  // Round-off applied only at Net Amount (nearest rupee)
+  const netAmount =
+    bill.gross_amount != null ? Number(bill.gross_amount) : Math.round(exactGross)
+  const roundOffAmount =
+    bill.round_off_amount != null
+      ? Number(bill.round_off_amount)
+      : Number((netAmount - exactGross).toFixed(2))
 
   const renderSectionRows = (items: BillLineItem[], isSellerSection: boolean) => {
     return items.map((line, idx) => {
@@ -430,6 +437,10 @@ export function TaxInvoice({ bill }: TaxInvoiceProps) {
               </div>
             </>
           )}
+          <div className="flex justify-between font-bold">
+            <span>R/Off</span>
+            <span>{formatNum(roundOffAmount, 2)}</span>
+          </div>
           <div className="flex justify-between font-bold">
             <span>Net Amount</span>
             <span>{formatNum(netAmount, 2)}</span>

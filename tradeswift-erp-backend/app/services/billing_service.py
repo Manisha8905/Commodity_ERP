@@ -36,86 +36,7 @@ class BillingService:
         return Decimal("1")
 
     @classmethod
-    def get_billing_rate(
-        cls,
-        db: Session,
-        party_id: str,
-        commodity_id: str,
-        is_seller: bool,
-        target_rate_type: RateType | None = None,
-    ) -> tuple[Decimal, RateType, QtyUnit | None] | None:
-        party_vars = uuid_variants(party_id)
-        comm_vars = uuid_variants(commodity_id)
-        role_types = [
-            CustomerType.BOTH,
-            CustomerType.SELLER if is_seller else CustomerType.BUYER,
-        ]
-
-        # 1. Match specific target_rate_type if specified
-        if target_rate_type:
-            rm = (
-                db.query(RateMaster)
-                .filter(
-                    RateMaster.party_id.in_(party_vars),
-                    RateMaster.commodity_id.in_(comm_vars),
-                    RateMaster.customer_type.in_(role_types),
-                    (RateMaster.rate_type == target_rate_type) | (RateMaster.brokerage_type == target_rate_type),
-                    RateMaster.is_active.is_(True),
-                )
-                .order_by(RateMaster.created_at.desc())
-                .first()
-            )
-            if not rm:
-                rm = (
-                    db.query(RateMaster)
-                    .filter(
-                        RateMaster.party_id.in_(party_vars),
-                        RateMaster.commodity_id.in_(comm_vars),
-                        (RateMaster.rate_type == target_rate_type) | (RateMaster.brokerage_type == target_rate_type),
-                        RateMaster.is_active.is_(True),
-                    )
-                    .order_by(RateMaster.created_at.desc())
-                    .first()
-                )
-            if rm:
-                b_val = Decimal(str(rm.brokerage or 0))
-                b_type = rm.brokerage_type or target_rate_type
-                b_unit = rm.unit or (QtyUnit.MT if b_type == RateType.FIXED else None)
-                if b_val > Decimal("0"):
-                    return b_val, b_type, b_unit
-                r_val = Decimal(str(rm.rate or 0))
-                r_type = rm.rate_type or target_rate_type
-                r_unit = rm.unit or (QtyUnit.MT if r_type == RateType.FIXED else None)
-                if r_val > Decimal("0"):
-                    return r_val, r_type, r_unit
-                return b_val, target_rate_type, b_unit
-
-        # 2. General lookup
-        rm = (
-            db.query(RateMaster)
-            .filter(
-                RateMaster.party_id.in_(party_vars),
-                RateMaster.commodity_id.in_(comm_vars),
-                RateMaster.customer_type.in_(role_types),
-                RateMaster.is_active.is_(True),
-            )
-            .order_by(RateMaster.created_at.desc())
-            .first()
-        )
-        if not rm:
-            rm = (
-                db.query(RateMaster)
-                .filter(
-                    RateMaster.party_id.in_(party_vars),
-                    RateMaster.commodity_id.in_(comm_vars),
-                    RateMaster.is_active.is_(True),
-                )
-                .order_by(RateMaster.created_at.desc())
-                .first()
-            )
-        if not rm:
-            return None
-
+    def _rate_from_master(cls, rm: RateMaster) -> tuple[Decimal, RateType, QtyUnit | None]:
         b_val = Decimal(str(rm.brokerage or 0))
         b_type = rm.brokerage_type or RateType.FIXED
         b_unit = rm.unit or (QtyUnit.MT if b_type == RateType.FIXED else None)
@@ -128,6 +49,48 @@ class BillingService:
         eff_type = rm.brokerage_type or rm.rate_type or RateType.FIXED
         eff_unit = rm.unit or (QtyUnit.MT if eff_type == RateType.FIXED else None)
         return b_val, eff_type, eff_unit
+
+    @classmethod
+    def get_billing_rate(
+        cls,
+        db: Session,
+        party_id: str,
+        commodity_id: str,
+        is_seller: bool,
+        target_rate_type: RateType | None = None,
+    ) -> tuple[Decimal, RateType, QtyUnit | None] | None:
+        """Resolve brokerage from Rate Master by party + commodity + customer type.
+
+        Preference: exact SELLER/BUYER → BOTH → any active rate for party+commodity.
+        Rate type (FIXED/PERCENTAGE) comes from the Rate Master row, not the contract.
+        """
+        party_vars = uuid_variants(party_id)
+        comm_vars = uuid_variants(commodity_id)
+        preferred_role = CustomerType.SELLER if is_seller else CustomerType.BUYER
+
+        def _find(customer_types: list[CustomerType] | None = None) -> RateMaster | None:
+            q = db.query(RateMaster).filter(
+                RateMaster.party_id.in_(party_vars),
+                RateMaster.commodity_id.in_(comm_vars),
+                RateMaster.is_active.is_(True),
+            )
+            if customer_types is not None:
+                q = q.filter(RateMaster.customer_type.in_(customer_types))
+            if target_rate_type:
+                q = q.filter(
+                    (RateMaster.rate_type == target_rate_type)
+                    | (RateMaster.brokerage_type == target_rate_type)
+                )
+            return q.order_by(RateMaster.created_at.desc()).first()
+
+        rm = _find([preferred_role])
+        if not rm:
+            rm = _find([CustomerType.BOTH])
+        if not rm:
+            rm = _find(None)
+        if not rm:
+            return None
+        return cls._rate_from_master(rm)
     @classmethod
     def list_billable_contracts(
         cls,
@@ -186,17 +149,15 @@ class BillingService:
             is_seller = bool(party_vars_set.intersection(contract_seller_vars))
             party_role = "Seller" if is_seller else "Buyer"
 
-            target_type = getattr(contract, "broker_rate_type", None)
+            # Billing rate from Rate Master by party role (Seller/Buyer), not contract rate type
             rate_info = cls.get_billing_rate(
-                db, party_id, str(contract.commodity_id), is_seller, target_rate_type=target_type
+                db, party_id, str(contract.commodity_id), is_seller
             )
             if rate_info is not None:
                 effective_broker_rate, effective_broker_rate_type, effective_broker_unit = rate_info
             elif contract.broker_rate is not None:
                 effective_broker_rate = Decimal(str(contract.broker_rate))
-                effective_broker_rate_type = (
-                    getattr(contract, "broker_rate_type", RateType.FIXED) or RateType.FIXED
-                )
+                effective_broker_rate_type = RateType.FIXED
                 effective_broker_unit = contract.qty_unit
             else:
                 effective_broker_rate = Decimal("0")
@@ -368,15 +329,15 @@ class BillingService:
             # Fetch rate from Billing Rate master
             contract_seller_vars = set(uuid_variants(contract.seller_id))
             line_is_seller = bool(party_vars.intersection(contract_seller_vars))
-            target_type = getattr(contract, "broker_rate_type", None)
+            # Billing rate from Rate Master by party role (Seller/Buyer)
             rate_info = cls.get_billing_rate(
-                db, str(party.id), str(contract.commodity_id), line_is_seller, target_rate_type=target_type
+                db, str(party.id), str(contract.commodity_id), line_is_seller
             )
             if rate_info is not None:
                 broker_rate, broker_rate_type, broker_unit = rate_info
             elif contract.broker_rate is not None:
                 broker_rate = Decimal(str(contract.broker_rate))
-                broker_rate_type = getattr(contract, "broker_rate_type", RateType.FIXED) or RateType.FIXED
+                broker_rate_type = RateType.FIXED
                 broker_unit = contract.qty_unit
             else:
                 broker_rate = Decimal("0")
@@ -533,9 +494,7 @@ class BillingService:
                     broker_rate, broker_rate_type, broker_unit = rate_info
                 elif contract.broker_rate is not None:
                     broker_rate = Decimal(str(contract.broker_rate))
-                    broker_rate_type = (
-                        getattr(contract, "broker_rate_type", RateType.FIXED) or RateType.FIXED
-                    )
+                    broker_rate_type = RateType.FIXED
                     broker_unit = contract.qty_unit
                 else:
                     broker_rate = Decimal("0")
@@ -552,17 +511,12 @@ class BillingService:
                     line_brokerage = (Decimal(str(li.quantity or 0)) * b_multiplier) * broker_rate
             elif contract and contract.broker_rate:
                 broker_rate = Decimal(str(contract.broker_rate))
-                broker_rate_type = (
-                    getattr(contract, "broker_rate_type", RateType.FIXED) or RateType.FIXED
-                )
+                broker_rate_type = RateType.FIXED
                 if not broker_rate_unit:
                     broker_rate_unit = (
                         contract.qty_unit.value if hasattr(contract.qty_unit, "value") else str(contract.qty_unit)
                     ) if contract.qty_unit else None
-                if broker_rate_type == RateType.PERCENTAGE:
-                    line_brokerage = (Decimal(str(li.line_base_amount or 0)) * broker_rate) / Decimal("100")
-                else:
-                    line_brokerage = Decimal(str(li.quantity or 0)) * broker_rate
+                line_brokerage = Decimal(str(li.quantity or 0)) * broker_rate
             else:
                 broker_rate = Decimal("0")
                 broker_rate_type = RateType.FIXED

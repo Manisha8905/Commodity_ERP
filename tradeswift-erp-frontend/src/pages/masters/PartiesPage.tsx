@@ -19,9 +19,9 @@ const emptyForm = () => ({
   customer_type: 'BOTH' as CustomerType,
   gst_tin: '',
   address_line: '',
-  city: 'Jaipur',
-  state: 'Rajasthan',
-  pincode: '302001',
+  city: '',
+  state: '',
+  pincode: '',
   mobile: '',
   designation: '',
   account_no: '',
@@ -177,9 +177,9 @@ export function PartiesPage() {
       customer_type: form.customer_type,
       gst_tin: form.gst_tin || null,
       address_line: form.address_line,
-      city: form.city || 'Jaipur',
-      state: form.state || 'Rajasthan',
-      pincode: form.pincode || '302001',
+      city: form.city,
+      state: form.state,
+      pincode: form.pincode,
       mobile: form.mobile || null,
       designation: form.designation || null,
       account_no: form.account_no || null,
@@ -193,8 +193,23 @@ export function PartiesPage() {
           alert('Change request submitted! Since you are signed in as an Employee, changes are not updated immediately and have been routed to the Governance → Approvals section for Administrator approval.')
         }
       } else {
-        await mastersApi.parties.create(payload)
+        const created = await mastersApi.parties.create(payload)
+        if (chequeFile) {
+          try {
+            await mastersApi.parties.uploadCheque(created.id, chequeFile)
+          } catch (uploadErr) {
+            setModalOpen(false)
+            await load()
+            alert(
+              uploadErr instanceof Error
+                ? `Party saved, but document upload failed: ${uploadErr.message}`
+                : 'Party saved, but document upload failed.',
+            )
+            return
+          }
+        }
       }
+      setChequeFile(null)
       setModalOpen(false)
       await load()
     } catch (e) {
@@ -478,7 +493,35 @@ export function PartiesPage() {
               className={inputClass}
               value={form.address_line}
               onChange={(e) => set('address_line', e.target.value)}
-              placeholder="Complete address (e.g. MI Road, Jaipur, Rajasthan)"
+              placeholder="Street / area (e.g. MI Road)"
+              required
+            />
+          </FormField>
+          <FormField label="City" required>
+            <input
+              className={inputClass}
+              value={form.city}
+              onChange={(e) => set('city', e.target.value)}
+              placeholder="City"
+              required
+            />
+          </FormField>
+          <FormField label="State" required>
+            <input
+              className={inputClass}
+              value={form.state}
+              onChange={(e) => set('state', e.target.value)}
+              placeholder="State"
+              required
+            />
+          </FormField>
+          <FormField label="Pincode" required>
+            <input
+              className={inputClass}
+              value={form.pincode}
+              onChange={(e) => set('pincode', e.target.value)}
+              placeholder="6-digit pincode"
+              maxLength={6}
               required
             />
           </FormField>
@@ -521,84 +564,90 @@ export function PartiesPage() {
           </FormField>
         </div>
 
-        {editing && (
-          <div className="mt-6 rounded-lg border border-slate-200 bg-slate-50/50 p-4">
-            <div className="flex items-center justify-between mb-3">
-              <div className="flex items-center gap-2">
-                <div className="rounded-full bg-slate-200 p-1 text-slate-700">
-                  <Lock size={15} />
-                </div>
-                <div>
-                  <h4 className="text-xs font-bold uppercase tracking-wider text-slate-900">
-                    Secured Document Vault — Canceled Cheque
-                  </h4>
-                  <p className="text-[11px] text-slate-500">
-                    Required by clients for payment processing. Access restricted to authorized profiles.
-                  </p>
-                </div>
+        <div className="mt-6 rounded-lg border border-slate-200 bg-slate-50/50 p-4">
+          <div className="flex items-center justify-between mb-3">
+            <div className="flex items-center gap-2">
+              <div className="rounded-full bg-slate-200 p-1 text-slate-700">
+                <Lock size={15} />
               </div>
-              <span className="inline-flex items-center gap-1 rounded bg-amber-100 px-2 py-0.5 text-[10px] font-semibold text-amber-800">
-                <Lock size={10} /> RESTRICTED
-              </span>
+              <div>
+                <h4 className="text-xs font-bold uppercase tracking-wider text-slate-900">
+                  Secured Document Vault — Canceled Cheque
+                </h4>
+                <p className="text-[11px] text-slate-500">
+                  {editing
+                    ? 'Required by clients for payment processing. Access restricted to authorized profiles.'
+                    : 'Optional — select a cancelled cheque now; it uploads when you save the party.'}
+                </p>
+              </div>
             </div>
+            <span className="inline-flex items-center gap-1 rounded bg-amber-100 px-2 py-0.5 text-[10px] font-semibold text-amber-800">
+              <Lock size={10} /> RESTRICTED
+            </span>
+          </div>
 
-            {chequeMsg && (
-              <div className="mb-3 text-xs font-medium text-brand-700 bg-brand-50 p-2 rounded">
-                {chequeMsg}
-              </div>
-            )}
+          {chequeMsg && (
+            <div className="mb-3 text-xs font-medium text-brand-700 bg-brand-50 p-2 rounded">
+              {chequeMsg}
+            </div>
+          )}
 
-            {editing.cancelled_cheque_filename ? (
-              <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-emerald-200 bg-emerald-50/60 p-3">
-                <div className="flex items-center gap-2">
-                  <FileCheck className="text-emerald-600" size={18} />
-                  <div>
-                    <span className="text-xs font-semibold text-slate-900 block">
-                      {editing.cancelled_cheque_filename}
-                    </span>
-                    <span className="text-[10px] text-emerald-700 font-medium">
-                      Verified cheque image on file in secured storage
-                    </span>
-                  </div>
+          {editing?.cancelled_cheque_filename ? (
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-emerald-200 bg-emerald-50/60 p-3">
+              <div className="flex items-center gap-2">
+                <FileCheck className="text-emerald-600" size={18} />
+                <div>
+                  <span className="text-xs font-semibold text-slate-900 block">
+                    {editing.cancelled_cheque_filename}
+                  </span>
+                  <span className="text-[10px] text-emerald-700 font-medium">
+                    Verified cheque image on file in secured storage
+                  </span>
                 </div>
-                <div className="flex items-center gap-2">
+              </div>
+              <div className="flex items-center gap-2">
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="secondary"
+                  onClick={handleDownloadCheque}
+                  disabled={chequeLoading}
+                >
+                  <Download size={14} className="mr-1" />
+                  Download / View
+                </Button>
+                {isAdmin && (
                   <Button
                     type="button"
                     size="sm"
-                    variant="secondary"
-                    onClick={handleDownloadCheque}
+                    variant="ghost"
+                    onClick={handleDeleteCheque}
                     disabled={chequeLoading}
+                    className="text-red-600 hover:text-red-700 hover:bg-red-50"
+                    title="Delete cheque (Admin only)"
                   >
-                    <Download size={14} className="mr-1" />
-                    Download / View
+                    <Trash2 size={14} />
                   </Button>
-                  {isAdmin && (
-                    <Button
-                      type="button"
-                      size="sm"
-                      variant="ghost"
-                      onClick={handleDeleteCheque}
-                      disabled={chequeLoading}
-                      className="text-red-600 hover:text-red-700 hover:bg-red-50"
-                      title="Delete cheque (Admin only)"
-                    >
-                      <Trash2 size={14} />
-                    </Button>
-                  )}
-                </div>
+                )}
               </div>
-            ) : (
-              <div className="rounded-lg border border-dashed border-slate-300 p-4 text-center">
-                <p className="text-xs text-slate-600 mb-2">
-                  No canceled cheque uploaded for this party.
-                </p>
-                <div className="flex items-center justify-center gap-2">
-                  <input
-                    type="file"
-                    accept="image/*,.pdf"
-                    onChange={(e) => setChequeFile(e.target.files?.[0] || null)}
-                    className="text-xs file:mr-2 file:rounded file:border-0 file:bg-slate-200 file:px-2.5 file:py-1 file:text-xs file:font-semibold hover:file:bg-slate-300"
-                  />
+            </div>
+          ) : (
+            <div className="rounded-lg border border-dashed border-slate-300 p-4 text-center">
+              <p className="text-xs text-slate-600 mb-2">
+                {editing
+                  ? 'No canceled cheque uploaded for this party.'
+                  : chequeFile
+                    ? `Selected: ${chequeFile.name}`
+                    : 'Attach cancelled cheque (image or PDF).'}
+              </p>
+              <div className="flex items-center justify-center gap-2">
+                <input
+                  type="file"
+                  accept="image/*,.pdf"
+                  onChange={(e) => setChequeFile(e.target.files?.[0] || null)}
+                  className="text-xs file:mr-2 file:rounded file:border-0 file:bg-slate-200 file:px-2.5 file:py-1 file:text-xs file:font-semibold hover:file:bg-slate-300"
+                />
+                {editing && (
                   <Button
                     type="button"
                     size="sm"
@@ -608,11 +657,11 @@ export function PartiesPage() {
                     <Upload size={14} className="mr-1" />
                     {chequeLoading ? 'Uploading…' : 'Upload to Vault'}
                   </Button>
-                </div>
+                )}
               </div>
-            )}
-          </div>
-        )}
+            </div>
+          )}
+        </div>
         <div className="mt-6 flex justify-end gap-3">
           <Button variant="secondary" onClick={() => setModalOpen(false)}>
             Cancel

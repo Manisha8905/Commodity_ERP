@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { useNavigate, Link, useParams } from 'react-router-dom'
 import { ArrowLeft } from 'lucide-react'
 import { mastersApi, contractsApi, ApiClientError } from '../../api/client'
-import type { Broker, Commodity, Party, PaymentTerm, QtyUnit, RateType, Tax } from '../../types'
+import type { Broker, Commodity, Party, PaymentTerm, QtyUnit, Tax } from '../../types'
 import { useSelectedCompany } from '../../context/SelectedCompanyContext'
 import { useActiveUser } from '../../context/UserContext'
 import { Card, CardBody, CardHeader } from '../../components/Card'
@@ -26,7 +26,6 @@ const emptyForm = () => ({
   qty_unit: 'MT' as QtyUnit,
   rate: '',
   rate_unit: 'MT' as QtyUnit,
-  broker_rate_type: 'FIXED' as RateType,
   payment_term_id: '',
   despatch_from: today(),
   despatch_to: today(),
@@ -122,7 +121,6 @@ export function ContractFormPage() {
           despatch_to: c.despatch_to,
           broker_id: c.broker_id,
           broker_rate: String(c.broker_rate ?? 0),
-          broker_rate_type: (c.broker_rate_type ?? 'FIXED') as RateType,
           tax_id: c.tax_id,
           notes: c.notes ?? '',
         })
@@ -147,6 +145,10 @@ export function ContractFormPage() {
     if (!form.company_id) {
       throw new Error('Select a company in Company Master before saving a contract.')
     }
+    const brokerId = form.broker_id || brokers[0]?.id || null
+    if (!brokerId) {
+      throw new Error('No broker found. Please create a broker in Masters → Brokers first.')
+    }
     return {
       contract_no: form.contract_no || null,
       contract_type: 'NEW' as const,
@@ -170,9 +172,8 @@ export function ContractFormPage() {
       weightment_unit_id: null,
       despatch_from: form.despatch_from,
       despatch_to: form.despatch_to,
-      broker_id: form.broker_id || brokers[0]?.id || null,
+      broker_id: brokerId,
       broker_rate: Number(form.broker_rate || 0),
-      broker_rate_type: form.broker_rate_type || 'FIXED',
     }
   }
 
@@ -231,6 +232,11 @@ export function ContractFormPage() {
           {error && (
             <div className="mb-6">
               <Alert message={error} />
+            </div>
+          )}
+          {brokers.length === 0 && (
+            <div className="mb-6">
+              <Alert message="No broker found. Please create a broker in Masters → Brokers first, then create the contract." />
             </div>
           )}
           <form onSubmit={submit} className="space-y-8">
@@ -374,16 +380,6 @@ export function ContractFormPage() {
                     </select>
                   </FormField>
                 </div>
-                <FormField label="Rate Type (Calculation Mode)" required>
-                  <select
-                    className={inputClass}
-                    value={form.broker_rate_type}
-                    onChange={(e) => set('broker_rate_type', e.target.value as RateType)}
-                  >
-                    <option value="FIXED">Fixed (₹ / Unit)</option>
-                    <option value="PERCENTAGE">Percentage (%)</option>
-                  </select>
-                </FormField>
               </div>
             </section>
 
@@ -443,7 +439,7 @@ export function ContractFormPage() {
               <Link to={isEdit && id ? `/contracts/${id}` : '/contracts'}>
                 <Button type="button" variant="secondary">Cancel</Button>
               </Link>
-              <Button type="submit" disabled={saving || !form.company_id}>
+              <Button type="submit" disabled={saving || !form.company_id || brokers.length === 0}>
                 {saving ? 'Saving…' : isEdit ? 'Save Changes' : 'Create Contract'}
               </Button>
             </div>
