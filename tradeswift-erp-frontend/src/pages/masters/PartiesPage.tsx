@@ -432,6 +432,16 @@ export function PartiesPage() {
         title={editing ? 'Edit Party' : 'New Party'}
         onClose={() => setModalOpen(false)}
         wide
+        footer={
+          <div className="flex justify-end gap-3">
+            <Button variant="secondary" onClick={() => setModalOpen(false)}>
+              Cancel
+            </Button>
+            <Button onClick={save} disabled={saving}>
+              {saving ? 'Saving…' : 'Save'}
+            </Button>
+          </div>
+        }
       >
         {error && modalOpen && (
           <div className="mb-4">
@@ -664,14 +674,6 @@ export function PartiesPage() {
               </div>
             </div>
           )}
-        </div>
-        <div className="mt-6 flex justify-end gap-3">
-          <Button variant="secondary" onClick={() => setModalOpen(false)}>
-            Cancel
-          </Button>
-          <Button onClick={save} disabled={saving}>
-            {saving ? 'Saving…' : 'Save'}
-          </Button>
         </div>
       </Modal>
 

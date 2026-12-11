@@ -223,6 +223,16 @@ export function CompaniesPage() {
         title={editing ? 'Edit Company' : 'New Company'}
         onClose={() => setModalOpen(false)}
         wide
+        footer={
+          <div className="flex justify-end gap-3">
+            <Button variant="secondary" onClick={() => setModalOpen(false)}>
+              Cancel
+            </Button>
+            <Button onClick={save} disabled={saving}>
+              {saving ? 'Saving…' : 'Save'}
+            </Button>
+          </div>
+        }
       >
         {error && modalOpen && (
           <div className="mb-4">
@@ -253,14 +263,6 @@ export function CompaniesPage() {
           <FormField label="Phone">
             <input className={inputClass} value={form.phone} onChange={(e) => set('phone', e.target.value)} />
           </FormField>
-        </div>
-        <div className="mt-6 flex justify-end gap-3">
-          <Button variant="secondary" onClick={() => setModalOpen(false)}>
-            Cancel
-          </Button>
-          <Button onClick={save} disabled={saving}>
-            {saving ? 'Saving…' : 'Save'}
-          </Button>
         </div>
       </Modal>
     </Card>

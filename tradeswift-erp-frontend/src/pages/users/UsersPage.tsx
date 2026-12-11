@@ -527,8 +527,23 @@ export function UsersPage() {
         open={modalOpen}
         onClose={() => setModalOpen(false)}
         title={editingUser ? `Edit User: ${editingUser.full_name}` : 'Create New User'}
+        footer={
+          <div className="flex justify-end gap-2">
+            <Button
+              type="button"
+              variant="secondary"
+              onClick={() => setModalOpen(false)}
+              disabled={saving}
+            >
+              Cancel
+            </Button>
+            <Button type="submit" form="user-form" disabled={saving}>
+              {saving ? 'Saving…' : editingUser ? 'Update User' : 'Create User'}
+            </Button>
+          </div>
+        }
       >
-        <form onSubmit={handleSave} className="space-y-4">
+        <form id="user-form" onSubmit={handleSave} className="space-y-4">
           {formError && <Alert message={formError} />}
 
           <div>
@@ -681,19 +696,6 @@ export function UsersPage() {
             </div>
           )}
 
-          <div className="flex justify-end gap-2 pt-4 border-t border-slate-100">
-            <Button
-              type="button"
-              variant="secondary"
-              onClick={() => setModalOpen(false)}
-              disabled={saving}
-            >
-              Cancel
-            </Button>
-            <Button type="submit" disabled={saving}>
-              {saving ? 'Saving…' : editingUser ? 'Update User' : 'Create User'}
-            </Button>
-          </div>
         </form>
       </Modal>
     </div>

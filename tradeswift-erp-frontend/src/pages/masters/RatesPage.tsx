@@ -344,6 +344,16 @@ export function RatesPage() {
         title={editing ? 'Edit Billing Rate' : 'New Billing Rate'}
         onClose={() => setModalOpen(false)}
         wide
+        footer={
+          <div className="flex justify-end gap-3">
+            <Button variant="secondary" onClick={() => setModalOpen(false)}>
+              Cancel
+            </Button>
+            <Button onClick={save} disabled={saving}>
+              {saving ? 'Saving…' : 'Save'}
+            </Button>
+          </div>
+        }
       >
         {error && modalOpen && (
           <div className="mb-4">
@@ -478,14 +488,6 @@ export function RatesPage() {
             />
           </FormField>
 
-        </div>
-        <div className="mt-6 flex justify-end gap-3">
-          <Button variant="secondary" onClick={() => setModalOpen(false)}>
-            Cancel
-          </Button>
-          <Button onClick={save} disabled={saving}>
-            {saving ? 'Saving…' : 'Save'}
-          </Button>
         </div>
       </Modal>
 

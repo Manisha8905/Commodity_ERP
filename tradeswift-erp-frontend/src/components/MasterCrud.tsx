@@ -202,6 +202,16 @@ export function MasterCrud<T extends { id: string; is_active: boolean }>({
         title={editing ? `Edit ${title}` : `New ${title}`}
         onClose={() => setModalOpen(false)}
         wide={fields.length > 4}
+        footer={
+          <div className="flex justify-end gap-3">
+            <Button variant="secondary" onClick={() => setModalOpen(false)}>
+              Cancel
+            </Button>
+            <Button onClick={handleSave} disabled={saving}>
+              {saving ? 'Saving…' : 'Save'}
+            </Button>
+          </div>
+        }
       >
         {error && modalOpen && <div className="mb-4"><Alert message={error} /></div>}
         <div className="grid gap-4 sm:grid-cols-2">
@@ -239,14 +249,6 @@ export function MasterCrud<T extends { id: string; is_active: boolean }>({
               )}
             </FormField>
           ))}
-        </div>
-        <div className="mt-6 flex justify-end gap-3">
-          <Button variant="secondary" onClick={() => setModalOpen(false)}>
-            Cancel
-          </Button>
-          <Button onClick={handleSave} disabled={saving}>
-            {saving ? 'Saving…' : 'Save'}
-          </Button>
         </div>
       </Modal>
       </Card>
