@@ -62,7 +62,7 @@ export function PartyMultiSelect({
       <button
         type="button"
         onClick={() => setOpen(!open)}
-        className="flex w-full items-center justify-between gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-700 shadow-sm transition hover:border-slate-300 focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500 sm:min-w-[200px] sm:max-w-[300px] sm:py-1.5"
+        className="flex w-full items-center justify-between gap-2 h-10 rounded-lg border border-slate-200 bg-white px-3 text-[13px] text-slate-700 shadow-xs transition-colors hover:border-slate-300 focus:border-brand-500 focus:outline-none focus:ring-[3px] focus:ring-brand-500/15 sm:min-w-[220px] sm:max-w-[300px]"
       >
         <span className="truncate">
           {selectedPartyIds.length === 0 ? (

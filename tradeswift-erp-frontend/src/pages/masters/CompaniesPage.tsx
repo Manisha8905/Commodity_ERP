@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
-import { Plus, Pencil, Trash2, RefreshCw, Landmark } from 'lucide-react'
+import { Plus, Pencil, RefreshCw, Landmark, PowerOff } from 'lucide-react'
 import { mastersApi, ApiClientError } from '../../api/client'
 import type { Company } from '../../types'
 import { useSelectedCompany } from '../../context/SelectedCompanyContext'
@@ -11,6 +11,7 @@ import { TableSkeleton } from '../../components/Skeleton'
 import { Modal, FormField, inputClass, Alert } from '../../components/Modal'
 import { Badge } from '../../components/Badge'
 import { useActiveUser } from '../../context/UserContext'
+import { useConfirm } from '../../components/ConfirmDialog'
 
 const emptyForm = () => ({
   name: '',
@@ -25,6 +26,7 @@ const emptyForm = () => ({
 export function CompaniesPage() {
   const { refresh: refreshSelected } = useSelectedCompany()
   const { isAdmin } = useActiveUser()
+  const confirm = useConfirm()
   const [rows, setRows] = useState<Company[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
@@ -104,7 +106,14 @@ export function CompaniesPage() {
   }
 
   const remove = async (id: string) => {
-    if (!confirm('Deactivate this company?')) return
+    const ok = await confirm({
+      title: 'Deactivate company?',
+      message: 'This company will be marked inactive and can no longer be selected for new transactions.',
+      confirmText: 'Deactivate',
+      tone: 'warning',
+      icon: PowerOff,
+    })
+    if (!ok) return
     try {
       await mastersApi.companies.remove(id)
       await load()
@@ -154,6 +163,7 @@ export function CompaniesPage() {
           <TableSkeleton rows={6} columns={5} />
         ) : (
           <DataTable
+            mobileTitleKey="name"
             columns={[
               {
                 key: 'is_selected',
@@ -203,10 +213,10 @@ export function CompaniesPage() {
                     {isAdmin && (r.is_active as boolean) && (
                       <button
                         onClick={() => remove(r.id as string)}
-                        className="rounded p-1.5 text-slate-400 hover:text-red-600"
+                        className="rounded p-1.5 text-slate-400 hover:text-amber-600"
                         title="Deactivate Company"
                       >
-                        <Trash2 size={16} />
+                        <PowerOff size={16} />
                       </button>
                     )}
                   </div>
@@ -224,7 +234,7 @@ export function CompaniesPage() {
         onClose={() => setModalOpen(false)}
         wide
         footer={
-          <div className="flex justify-end gap-3">
+          <div className="grid grid-cols-2 gap-3 sm:flex sm:justify-end">
             <Button variant="secondary" onClick={() => setModalOpen(false)}>
               Cancel
             </Button>

@@ -1,51 +1,115 @@
 import type { ReactNode } from 'react'
+import { Inbox } from 'lucide-react'
+
+type Column = { key: string; label: string; render?: (row: Record<string, unknown>) => ReactNode }
+
+function cell(col: Column, row: Record<string, unknown>): ReactNode {
+  return col.render ? col.render(row) : String(row[col.key] ?? '—')
+}
 
 export function DataTable({
   columns,
   rows,
   emptyMessage = 'No records found.',
+  mobileTitleKey,
 }: {
-  columns: { key: string; label: string; render?: (row: Record<string, unknown>) => ReactNode }[]
+  columns: Column[]
   rows: Record<string, unknown>[]
   emptyMessage?: string
+  /** Column shown as the card title on phones. Defaults to the first labelled column. */
+  mobileTitleKey?: string
 }) {
   if (!rows.length) {
     return (
-      <div className="rounded-lg border border-dashed border-slate-200 px-4 py-12 text-center text-sm text-slate-500">
-        {emptyMessage}
+      <div className="flex flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-slate-300 bg-slate-50/50 px-4 py-14 text-center">
+        <div className="flex h-11 w-11 items-center justify-center rounded-full bg-white text-slate-400 shadow-xs ring-1 ring-slate-200">
+          <Inbox size={20} />
+        </div>
+        <p className="text-[13px] font-medium text-slate-500">{emptyMessage}</p>
       </div>
     )
   }
+
+  // Columns without a label are action columns (edit / delete buttons)
+  const actionCols = columns.filter((c) => !c.label)
+  const dataCols = columns.filter((c) => c.label)
+  const titleCol = dataCols.find((c) => c.key === mobileTitleKey) ?? dataCols[0]
+  const detailCols = dataCols.filter((c) => c !== titleCol)
+
   return (
-    <div className="w-full max-w-full overflow-x-auto overscroll-x-contain rounded-lg border border-slate-200 bg-white">
-      <table className="min-w-full w-full divide-y divide-slate-200 text-[13px]">
-        <thead className="bg-slate-50">
-          <tr>
-            {columns.map((col) => (
-              <th
-                key={col.key}
-                className="whitespace-nowrap px-3 py-2.5 text-left text-[11px] font-semibold uppercase tracking-wide text-slate-500 sm:px-4"
-              >
-                {col.label}
-              </th>
-            ))}
-          </tr>
-        </thead>
-        <tbody className="divide-y divide-slate-100 bg-white">
-          {rows.map((row, i) => (
-            <tr
-              key={(row.id as string) ?? i}
-              className="transition-colors duration-150 hover:bg-amber-50/40"
-            >
+    <>
+      {/* Phones: one card per row */}
+      <ul className="data-table space-y-3 sm:hidden">
+        {rows.map((row, i) => (
+          <li
+            key={(row.id as string) ?? i}
+            className="rounded-xl border border-slate-200 bg-white p-4 shadow-xs"
+          >
+            <div className="flex items-start justify-between gap-3">
+              <div className="min-w-0 break-words text-[14px] font-semibold leading-5 text-slate-900">
+                {titleCol ? cell(titleCol, row) : null}
+              </div>
+              {actionCols.length > 0 && (
+                <div className="-mr-1.5 -mt-1.5 flex shrink-0 items-center">
+                  {actionCols.map((col) => (
+                    <div key={col.key}>{cell(col, row)}</div>
+                  ))}
+                </div>
+              )}
+            </div>
+            {detailCols.length > 0 && (
+              <dl className="mt-3 grid grid-cols-2 gap-x-4 gap-y-3 border-t border-slate-100 pt-3">
+                {detailCols.map((col) => (
+                  <div key={col.key} className="min-w-0">
+                    <dt className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">
+                      {col.label}
+                    </dt>
+                    <dd className="mt-0.5 break-words text-[13px] text-slate-700">{cell(col, row)}</dd>
+                  </div>
+                ))}
+              </dl>
+            )}
+          </li>
+        ))}
+      </ul>
+
+      {/* Tablet & desktop: table */}
+      <div className="data-table hidden w-full max-w-full overflow-x-auto overscroll-x-contain rounded-xl border border-slate-200 bg-white sm:block">
+        <table className="w-full min-w-full text-[13px]">
+          <thead>
+            <tr className="border-b border-slate-200 bg-slate-50">
               {columns.map((col) => (
-                <td key={col.key} className="whitespace-nowrap px-3 py-2.5 text-slate-700 sm:px-4">
-                  {col.render ? col.render(row) : String(row[col.key] ?? '—')}
-                </td>
+                <th
+                  key={col.key}
+                  scope="col"
+                  className={`whitespace-nowrap px-4 py-3 text-[11px] font-semibold uppercase tracking-wider text-slate-500 first:pl-5 last:pr-5 ${col.label ? 'text-left' : 'text-right'}`}
+                >
+                  {col.label}
+                </th>
               ))}
             </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
+          </thead>
+          <tbody className="divide-y divide-slate-100">
+            {rows.map((row, i) => (
+              <tr
+                key={(row.id as string) ?? i}
+                className="transition-colors duration-100 even:bg-slate-50/40 hover:bg-brand-50/50"
+              >
+                {columns.map((col) => (
+                  <td
+                    key={col.key}
+                    className={`whitespace-nowrap px-4 py-3.5 first:pl-5 last:pr-5 ${
+                      col === titleCol ? 'font-medium text-slate-900' : 'text-slate-600'
+                    } ${col.label ? '' : 'text-right [&>div]:justify-end'}`}
+                  >
+                    {cell(col, row)}
+                  </td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </>
   )
 }

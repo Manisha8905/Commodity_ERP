@@ -11,7 +11,7 @@ import { DataTable } from '../../components/DataTable'
 import { TableSkeleton } from '../../components/Skeleton'
 import { formatInr } from '../../lib/invoice'
 import { Alert } from '../../components/Modal'
-import { DateInputDmy } from '../../components/DateInputDmy'
+import { DateRangeFilter } from '../../components/DateRangeFilter'
 import { formatDateDmy } from '../../lib/dates'
 import { downloadInvoicePdf, downloadInvoicesZip } from '../../lib/invoicePdf'
 import { useActiveUser } from '../../context/UserContext'
@@ -199,22 +199,17 @@ export function BillsPage() {
           </div>
       </PageHeader>
       <Card>
-      <div className="flex flex-wrap items-center gap-2.5 border-b border-slate-100 bg-slate-50/70 px-4 py-3 sm:px-5">
-        <label className="flex items-center gap-1.5 text-xs font-medium text-slate-600 sm:text-sm">
-          <span className="whitespace-nowrap">From</span>
-          <DateInputDmy value={dateFrom} onChange={setDateFrom} />
-        </label>
-        <label className="flex items-center gap-1.5 text-xs font-medium text-slate-600 sm:text-sm">
-          <span className="whitespace-nowrap">To</span>
-          <DateInputDmy value={dateTo} onChange={setDateTo} />
-        </label>
-        {(dateFrom || dateTo) && (
-          <Button variant="ghost" size="sm" onClick={clearDates}>
-            Clear dates
-          </Button>
-        )}
+      <div className="flex flex-col gap-2.5 border-b border-slate-100 bg-slate-50/60 px-3 py-3 sm:flex-row sm:flex-wrap sm:items-center sm:px-5 sm:py-4">
+        <DateRangeFilter
+          from={dateFrom}
+          to={dateTo}
+          onFromChange={setDateFrom}
+          onToChange={setDateTo}
+          onClear={clearDates}
+        />
         <select
-          className="rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs text-slate-700 sm:text-sm"
+          className="filter-select sm:max-w-[280px]"
+          aria-label="Filter by party"
           value={partyId}
           onChange={(e) => setPartyId(e.target.value)}
         >

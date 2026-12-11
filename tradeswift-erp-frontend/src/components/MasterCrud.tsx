@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState, type ReactNode } from 'react'
-import { Plus, Pencil, Trash2, RefreshCw, Layers, type LucideIcon } from 'lucide-react'
+import { Plus, Pencil, RefreshCw, Layers, type LucideIcon, PowerOff } from 'lucide-react'
 import { Button } from './Button'
 import { Card, CardBody } from './Card'
 import { PageHeader } from './PageHeader'
@@ -9,6 +9,7 @@ import { Modal, Alert, FormField, inputClass } from './Modal'
 import { Badge } from './Badge'
 import { ApiClientError } from '../api/client'
 import { useActiveUser } from '../context/UserContext'
+import { useConfirm } from './ConfirmDialog'
 
 export interface FieldConfig {
   name: string
@@ -52,6 +53,7 @@ export function MasterCrud<T extends { id: string; is_active: boolean }>({
   onFieldChange,
 }: MasterCrudProps<T>) {
   const { isAdmin } = useActiveUser()
+  const confirm = useConfirm()
   const [rows, setRows] = useState<T[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
@@ -126,7 +128,14 @@ export function MasterCrud<T extends { id: string; is_active: boolean }>({
   }
 
   const handleDelete = async (row: T) => {
-    if (!confirm('Deactivate this record?')) return
+    const ok = await confirm({
+      title: `Deactivate ${title}?`,
+      message: 'This record will be marked inactive and will no longer be available for selection.',
+      confirmText: 'Deactivate',
+      tone: 'warning',
+      icon: PowerOff,
+    })
+    if (!ok) return
     try {
       await deleteFn(row.id)
       await load()
@@ -159,10 +168,10 @@ export function MasterCrud<T extends { id: string; is_active: boolean }>({
           {isAdmin && (row.is_active as boolean) && (
             <button
               onClick={() => handleDelete(row as T)}
-              className="rounded p-1.5 text-slate-400 hover:bg-red-50 hover:text-red-600"
+              className="rounded p-1.5 text-slate-400 hover:bg-red-50 hover:text-amber-600"
               title="Deactivate Record"
             >
-              <Trash2 size={16} />
+              <PowerOff size={16} />
             </button>
           )}
         </div>
@@ -203,7 +212,7 @@ export function MasterCrud<T extends { id: string; is_active: boolean }>({
         onClose={() => setModalOpen(false)}
         wide={fields.length > 4}
         footer={
-          <div className="flex justify-end gap-3">
+          <div className="grid grid-cols-2 gap-3 sm:flex sm:justify-end">
             <Button variant="secondary" onClick={() => setModalOpen(false)}>
               Cancel
             </Button>
@@ -214,7 +223,7 @@ export function MasterCrud<T extends { id: string; is_active: boolean }>({
         }
       >
         {error && modalOpen && <div className="mb-4"><Alert message={error} /></div>}
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid gap-x-5 gap-y-4 sm:grid-cols-2">
           {fields.map((f) => (
             <FormField key={f.name} label={f.label} required={f.required}>
               {f.type === 'textarea' ? (

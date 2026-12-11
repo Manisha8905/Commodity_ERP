@@ -102,17 +102,17 @@ export function Dashboard() {
         description="Overview of Tradeswift commodity trading operations."
       />
 
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
         {tiles.map((t) => (
-          <Link key={t.label} to={t.to}>
-            <Card className="transition-shadow hover:shadow-md">
-              <CardBody className="flex items-center gap-4">
-                <div className={`rounded-xl p-3 ${t.color}`}>
-                  <t.icon size={24} />
+          <Link key={t.label} to={t.to} className="group">
+            <Card className="h-full transition-all duration-150 group-hover:-translate-y-0.5 group-hover:shadow-md">
+              <CardBody className="flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-4">
+                <div className={`w-fit rounded-xl p-2.5 sm:p-3 ${t.color}`}>
+                  <t.icon size={22} />
                 </div>
-                <div>
-                  <div className="text-2xl font-bold text-slate-900">{t.value}</div>
-                  <div className="text-sm text-slate-500">{t.label}</div>
+                <div className="min-w-0">
+                  <div className="text-xl font-bold text-slate-900 sm:text-2xl">{t.value}</div>
+                  <div className="truncate text-[13px] text-slate-500 sm:text-sm">{t.label}</div>
                 </div>
               </CardBody>
             </Card>

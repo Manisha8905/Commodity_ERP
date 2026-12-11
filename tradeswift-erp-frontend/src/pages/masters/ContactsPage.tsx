@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { Plus, Pencil, Trash2, RefreshCw, Contact as ContactIcon } from 'lucide-react'
+import { Plus, Pencil, RefreshCw, Contact as ContactIcon, PowerOff } from 'lucide-react'
 import { mastersApi, ApiClientError } from '../../api/client'
 import type { Contact, Party } from '../../types'
 import { Card, CardBody } from '../../components/Card'
@@ -11,9 +11,11 @@ import { Modal, FormField, inputClass, Alert } from '../../components/Modal'
 import { Badge } from '../../components/Badge'
 
 import { useActiveUser } from '../../context/UserContext'
+import { useConfirm } from '../../components/ConfirmDialog'
 
 export function ContactsPage() {
   const { isAdmin } = useActiveUser()
+  const confirm = useConfirm()
   const [rows, setRows] = useState<Contact[]>([])
   const [parties, setParties] = useState<Party[]>([])
   const [loading, setLoading] = useState(true)
@@ -105,9 +107,20 @@ export function ContactsPage() {
   }
 
   const remove = async (id: string) => {
-    if (!confirm('Deactivate this contact?')) return
-    await mastersApi.contacts.remove(id)
-    await load()
+    const ok = await confirm({
+      title: 'Deactivate contact?',
+      message: 'This contact will be marked inactive and will no longer appear in selection lists.',
+      confirmText: 'Deactivate',
+      tone: 'warning',
+      icon: PowerOff,
+    })
+    if (!ok) return
+    try {
+      await mastersApi.contacts.remove(id)
+      await load()
+    } catch (e) {
+      setError(e instanceof ApiClientError ? e.message : 'Delete failed')
+    }
   }
 
   return (
@@ -135,6 +148,7 @@ export function ContactsPage() {
           <TableSkeleton rows={6} columns={5} />
         ) : (
           <DataTable
+            mobileTitleKey="contact_name"
             columns={[
               {
                 key: 'party_id',
@@ -167,10 +181,10 @@ export function ContactsPage() {
                     {isAdmin && (r.is_active as boolean) && (
                       <button
                         onClick={() => remove(r.id as string)}
-                        className="rounded p-1.5 text-slate-400 hover:text-red-600"
+                        className="rounded p-1.5 text-slate-400 hover:text-amber-600"
                         title="Deactivate Contact"
                       >
-                        <Trash2 size={16} />
+                        <PowerOff size={16} />
                       </button>
                     )}
                   </div>
@@ -187,7 +201,7 @@ export function ContactsPage() {
         title={editing ? 'Edit Contact' : 'New Contact'}
         onClose={() => setModalOpen(false)}
         footer={
-          <div className="flex justify-end gap-3">
+          <div className="grid grid-cols-2 gap-3 sm:flex sm:justify-end">
             <Button variant="secondary" onClick={() => setModalOpen(false)}>
               Cancel
             </Button>

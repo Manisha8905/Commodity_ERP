@@ -20,10 +20,12 @@ import { DataTable } from '../../components/DataTable'
 import { Modal, FormField, inputClass, Alert } from '../../components/Modal'
 import { Badge } from '../../components/Badge'
 import { useActiveUser } from '../../context/UserContext'
+import { useConfirm } from '../../components/ConfirmDialog'
 import { useSelectedCompany } from '../../context/SelectedCompanyContext'
 
 export function RatesPage() {
   const { isAdmin } = useActiveUser()
+  const confirm = useConfirm()
   const { company } = useSelectedCompany()
   const [rows, setRows] = useState<RateMaster[]>([])
   const [parties, setParties] = useState<Party[]>([])
@@ -144,7 +146,17 @@ export function RatesPage() {
     }
   }
 
-  const handleToggleStatus = async (id: string) => {
+  const handleToggleStatus = async (id: string, isActive: boolean) => {
+    if (isActive) {
+      const ok = await confirm({
+        title: 'Deactivate billing rate?',
+        message: 'This billing rate will be marked inactive. You can reactivate it at any time.',
+        confirmText: 'Deactivate',
+        tone: 'warning',
+        icon: PowerOff,
+      })
+      if (!ok) return
+    }
     try {
       await mastersApi.rates.toggleStatus(id)
       await load()
@@ -154,9 +166,13 @@ export function RatesPage() {
   }
 
   const handleDelete = async (id: string) => {
-    const confirmed = window.confirm(
-      'Are you sure you want to permanently delete this billing rate? This action cannot be undone.'
-    )
+    const confirmed = await confirm({
+      title: 'Delete billing rate permanently?',
+      message: isAdmin
+        ? 'This billing rate will be permanently deleted. This action cannot be undone.'
+        : 'A permanent deletion request will be sent to an Administrator for approval.',
+      confirmText: isAdmin ? 'Delete' : 'Request deletion',
+    })
     if (!confirmed) return
     try {
       const res = await mastersApi.rates.remove(id, true)
@@ -312,7 +328,7 @@ export function RatesPage() {
                         <Pencil size={16} />
                       </button>
                       <button
-                        onClick={() => handleToggleStatus(rateItem.id)}
+                        onClick={() => handleToggleStatus(rateItem.id, rateItem.is_active)}
                         className={`rounded p-1.5 transition-colors ${
                           rateItem.is_active
                             ? 'text-emerald-600 hover:text-emerald-700 hover:bg-emerald-50'
@@ -345,7 +361,7 @@ export function RatesPage() {
         onClose={() => setModalOpen(false)}
         wide
         footer={
-          <div className="flex justify-end gap-3">
+          <div className="grid grid-cols-2 gap-3 sm:flex sm:justify-end">
             <Button variant="secondary" onClick={() => setModalOpen(false)}>
               Cancel
             </Button>

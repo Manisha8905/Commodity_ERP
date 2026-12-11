@@ -10,7 +10,7 @@ import {
   CheckCircle2,
   Edit2,
   ArrowRightLeft,
-  RefreshCw,
+  RefreshCw, PowerOff
 } from 'lucide-react'
 import { usersApi, ApiClientError } from '../../api/client'
 import type { User, UserRole } from '../../types'
@@ -19,14 +19,11 @@ import { Button } from '../../components/Button'
 import { Modal, Alert } from '../../components/Modal'
 import { Card } from '../../components/Card'
 import { PageHeader } from '../../components/PageHeader'
+import { useConfirm } from '../../components/ConfirmDialog'
 
 export function UsersPage() {
   const { users, currentUser, isAdmin, refreshUsers, switchUser, loading, error: contextError } = useActiveUser()
-
-  // Guard: non-admins are redirected back to Dashboard
-  if (!loading && currentUser && !isAdmin) {
-    return <Navigate to="/" replace />
-  }
+  const confirm = useConfirm()
 
   const [search, setSearch] = useState('')
   const [roleFilter, setRoleFilter] = useState<'ALL' | 'ADMIN' | 'EMPLOYEE'>('ALL')
@@ -98,6 +95,11 @@ export function UsersPage() {
   const adminCount = useMemo(() => users.filter((u) => u.role === 'ADMIN').length, [users])
   const employeeCount = useMemo(() => users.filter((u) => u.role === 'EMPLOYEE').length, [users])
   const activeCount = useMemo(() => users.filter((u) => u.is_active).length, [users])
+
+  // Guard (after all hooks, to keep hook order stable): non-admins are redirected back to Dashboard
+  if (!loading && currentUser && !isAdmin) {
+    return <Navigate to="/" replace />
+  }
 
   const openCreateModal = () => {
     setEditingUser(null)
@@ -191,6 +193,16 @@ export function UsersPage() {
         message: 'Permission denied: Only Administrators can change user activation status.',
       })
       return
+    }
+    if (user.is_active) {
+      const ok = await confirm({
+        title: 'Deactivate user?',
+        message: `${user.full_name} (@${user.username}) will no longer be able to sign in until reactivated.`,
+        confirmText: 'Deactivate',
+        tone: 'warning',
+        icon: PowerOff,
+      })
+      if (!ok) return
     }
     try {
       await usersApi.update(user.id, { is_active: !user.is_active })
@@ -416,7 +428,7 @@ export function UsersPage() {
                             <div className="flex items-center gap-1.5 font-bold text-slate-900">
                               {u.full_name}
                               {isCurrent && (
-                                <span className="text-[10px] px-1.5 py-0.2 rounded bg-indigo-100 text-indigo-700 font-bold border border-indigo-200">
+                                <span className="text-[10px] px-1.5 py-0.5 rounded bg-indigo-100 text-indigo-700 font-bold border border-indigo-200">
                                   You
                                 </span>
                               )}
@@ -528,7 +540,7 @@ export function UsersPage() {
         onClose={() => setModalOpen(false)}
         title={editingUser ? `Edit User: ${editingUser.full_name}` : 'Create New User'}
         footer={
-          <div className="flex justify-end gap-2">
+          <div className="grid grid-cols-2 gap-3 sm:flex sm:justify-end">
             <Button
               type="button"
               variant="secondary"

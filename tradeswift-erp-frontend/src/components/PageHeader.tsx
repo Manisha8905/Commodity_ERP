@@ -15,18 +15,18 @@ export function PageHeader({
   children?: ReactNode
 }) {
   return (
-    <div className="flex flex-col justify-between gap-4 rounded-xl border border-slate-200 bg-white p-4 shadow-[0_1px_2px_rgba(15,23,42,0.05)] sm:flex-row sm:items-center sm:gap-6 sm:p-5">
+    <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center sm:gap-6">
       <div className="flex min-w-0 items-start gap-3">
-        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-brand-200 bg-brand-50 text-brand-700 sm:h-11 sm:w-11">
-          <Icon size={22} />
+        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-brand-400 to-brand-600 text-white shadow-sm ring-1 ring-brand-600/20 sm:h-11 sm:w-11">
+          <Icon size={20} />
         </div>
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2">
-            <h1 className="text-lg font-semibold tracking-tight text-slate-900 sm:text-xl">{title}</h1>
+            <h1 className="text-lg font-bold tracking-tight text-slate-900 sm:text-[22px] sm:leading-7">{title}</h1>
             {badge}
           </div>
           {description && (
-            <div className="mt-0.5 text-[13px] leading-5 text-slate-500">{description}</div>
+            <div className="mt-1 text-[13px] leading-5 text-slate-500">{description}</div>
           )}
         </div>
       </div>

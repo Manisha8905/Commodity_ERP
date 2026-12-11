@@ -14,6 +14,7 @@ import { ChangeLogModal } from '../../components/ChangeLogModal'
 import { TableSkeleton } from '../../components/Skeleton'
 import { BulkImportModal } from '../../components/BulkImportModal'
 import { useActiveUser } from '../../context/UserContext'
+import { useConfirm } from '../../components/ConfirmDialog'
 
 const emptyForm = () => ({
   name: '',
@@ -34,6 +35,7 @@ const emptyForm = () => ({
 export function PartiesPage() {
   const { company } = useSelectedCompany()
   const { isAdmin, currentUser } = useActiveUser()
+  const confirm = useConfirm()
   const [rows, setRows] = useState<Party[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
@@ -147,7 +149,13 @@ export function PartiesPage() {
       setChequeMsg('Access Denied: Employees can only view cancelled cheques. Deletion is restricted to Administrators.')
       return
     }
-    if (!editing || !window.confirm('Remove this cancelled cheque from the vault?')) return
+    if (!editing) return
+    const ok = await confirm({
+      title: 'Remove cancelled cheque?',
+      message: 'The uploaded cancelled cheque will be permanently removed from the vault for this party.',
+      confirmText: 'Remove',
+    })
+    if (!ok) return
     setChequeLoading(true)
     try {
       await mastersApi.parties.deleteCheque(editing.id, currentUser?.role || 'ADMIN')
@@ -221,7 +229,17 @@ export function PartiesPage() {
     }
   }
 
-  const handleToggleStatus = async (id: string) => {
+  const handleToggleStatus = async (id: string, isActive: boolean) => {
+    if (isActive) {
+      const ok = await confirm({
+        title: 'Deactivate party?',
+        message: 'This party will be marked inactive. You can reactivate it at any time.',
+        confirmText: 'Deactivate',
+        tone: 'warning',
+        icon: PowerOff,
+      })
+      if (!ok) return
+    }
     try {
       await mastersApi.parties.toggleStatus(id)
       await load()
@@ -231,9 +249,13 @@ export function PartiesPage() {
   }
 
   const handleDelete = async (id: string) => {
-    const confirmed = window.confirm(
-      'Are you sure you want to permanently delete this party? This action cannot be undone.'
-    )
+    const confirmed = await confirm({
+      title: 'Delete party permanently?',
+      message: isAdmin
+        ? 'This party will be permanently deleted. This action cannot be undone.'
+        : 'A permanent deletion request will be sent to an Administrator for approval.',
+      confirmText: isAdmin ? 'Delete' : 'Request deletion',
+    })
     if (!confirmed) return
     try {
       const res = await mastersApi.parties.remove(id, true)
@@ -307,6 +329,7 @@ export function PartiesPage() {
           <TableSkeleton rows={6} columns={6} />
         ) : (
           <DataTable
+            mobileTitleKey="name"
             columns={[
               { key: 'party_code', label: 'Code' },
               {
@@ -400,7 +423,7 @@ export function PartiesPage() {
                         <Pencil size={16} />
                       </button>
                       <button
-                        onClick={() => handleToggleStatus(party.id)}
+                        onClick={() => handleToggleStatus(party.id, party.is_active)}
                         className={`rounded p-1.5 transition-colors ${
                           party.is_active
                             ? 'text-emerald-600 hover:text-emerald-700 hover:bg-emerald-50'
@@ -433,7 +456,7 @@ export function PartiesPage() {
         onClose={() => setModalOpen(false)}
         wide
         footer={
-          <div className="flex justify-end gap-3">
+          <div className="grid grid-cols-2 gap-3 sm:flex sm:justify-end">
             <Button variant="secondary" onClick={() => setModalOpen(false)}>
               Cancel
             </Button>

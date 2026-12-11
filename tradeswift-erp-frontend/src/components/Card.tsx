@@ -3,7 +3,7 @@ import type { ReactNode } from 'react'
 export function Card({ children, className = '' }: { children: ReactNode; className?: string }) {
   return (
     <div
-      className={`rounded-xl border border-slate-200 bg-white shadow-[0_1px_2px_rgba(15,23,42,0.05)] transition-shadow duration-200 min-w-0 max-w-full overflow-hidden ${className}`}
+      className={`min-w-0 max-w-full overflow-hidden rounded-xl border border-slate-200/80 bg-white shadow-card ${className}`}
     >
       {children}
     </div>
@@ -20,7 +20,7 @@ export function CardHeader({
   action?: ReactNode
 }) {
   return (
-    <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 px-4 py-3 sm:px-5">
+    <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 px-4 py-3.5 sm:px-5">
       <div className="min-w-0">
         <h2 className="text-[15px] font-semibold leading-6 text-slate-900">{title}</h2>
         {subtitle && <p className="mt-0.5 text-xs leading-5 text-slate-500">{subtitle}</p>}
@@ -31,5 +31,5 @@ export function CardHeader({
 }
 
 export function CardBody({ children, className = '' }: { children: ReactNode; className?: string }) {
-  return <div className={`p-4 sm:p-5 min-w-0 max-w-full overflow-hidden ${className}`}>{children}</div>
+  return <div className={`p-3 sm:p-5 min-w-0 max-w-full overflow-hidden ${className}`}>{children}</div>
 }

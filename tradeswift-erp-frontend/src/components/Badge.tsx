@@ -13,8 +13,9 @@ export function Badge({ label, tone }: { label: string; tone?: string }) {
   const cls =
     tone ?? map[label] ?? 'bg-slate-100 text-slate-700 ring-1 ring-inset ring-slate-500/20'
   return (
-    <span className={`inline-flex items-center rounded-full px-2 py-0.5 text-[11px] font-semibold tracking-normal ${cls}`}>
-      {label.replace(/_/g, ' ')}
+    <span className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-2 py-0.5 text-[11px] font-semibold capitalize tracking-normal ${cls}`}>
+      <span className="h-1.5 w-1.5 rounded-full bg-current opacity-70" aria-hidden="true" />
+      {label.replace(/_/g, ' ').toLowerCase()}
     </span>
   )
 }

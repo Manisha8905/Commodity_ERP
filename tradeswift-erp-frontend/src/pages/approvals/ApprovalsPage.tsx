@@ -234,7 +234,7 @@ export function ApprovalsPage() {
             <Clock size={13} />
             Pending Approval
             {statusFilter === 'PENDING' && requests.length > 0 && (
-              <span className="px-1.5 py-0.2 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800">
+              <span className="px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800">
                 {requests.length}
               </span>
             )}

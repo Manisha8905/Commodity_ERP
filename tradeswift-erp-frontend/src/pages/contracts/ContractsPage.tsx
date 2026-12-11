@@ -11,7 +11,7 @@ import { DataTable } from '../../components/DataTable'
 import { TableSkeleton } from '../../components/Skeleton'
 import { Badge } from '../../components/Badge'
 import { Alert } from '../../components/Modal'
-import { DateInputDmy } from '../../components/DateInputDmy'
+import { DateRangeFilter } from '../../components/DateRangeFilter'
 import { PartyMultiSelect } from '../../components/PartyMultiSelect'
 import { formatDateDmy } from '../../lib/dates'
 import {
@@ -200,54 +200,53 @@ export function ContractsPage() {
           </div>
       </PageHeader>
       <Card>
-      <div className="flex flex-wrap items-center gap-2.5 border-b border-slate-100 bg-slate-50/70 px-4 py-3 sm:px-5">
-        <PartyMultiSelect
-          parties={parties}
-          selectedPartyIds={selectedPartyIds}
-          onChange={setSelectedPartyIds}
-          placeholder="Filter by Counterparty…"
-        />
-        <label className="flex items-center gap-1.5 text-xs font-medium text-slate-600 sm:text-sm">
-          <span className="whitespace-nowrap">From</span>
-          <DateInputDmy value={dateFrom} onChange={setDateFrom} />
-        </label>
-        <label className="flex items-center gap-1.5 text-xs font-medium text-slate-600 sm:text-sm">
-          <span className="whitespace-nowrap">To</span>
-          <DateInputDmy value={dateTo} onChange={setDateTo} />
-        </label>
-        {(dateFrom || dateTo) && (
-          <Button variant="ghost" size="sm" onClick={clearDates}>
-            Clear dates
-          </Button>
-        )}
-        <select
-          className="rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs text-slate-700 sm:text-sm"
-          value={statusFilter}
-          onChange={(e) => setStatusFilter(e.target.value)}
-        >
-          <option value="">All statuses</option>
-          <option value="CONTRACT_OPEN">Open</option>
-          <option value="CLOSED">Closed</option>
-          <option value="CANCELLED">Cancelled</option>
-        </select>
-        <Button
-          variant="ghost"
-          size="sm"
-          onClick={() => setSortAsc(!sortAsc)}
-          title={sortAsc ? 'Sorted: Oldest first (Chronological)' : 'Sorted: Newest first'}
-        >
-          <ArrowUpDown size={14} className="mr-1" />
-          {sortAsc ? 'Oldest' : 'Newest'}
-        </Button>
-        <label className="flex items-center gap-1.5 text-xs text-slate-600 cursor-pointer">
-          <input
-            type="checkbox"
-            checked={includeHistorical}
-            onChange={(e) => setIncludeHistorical(e.target.checked)}
-            className="h-4 w-4 rounded border-slate-300 text-brand-600 focus:ring-brand-500"
+      <div className="flex flex-col gap-3 border-b border-slate-100 bg-slate-50/60 px-3 py-3 sm:px-5 sm:py-4 lg:flex-row lg:items-center lg:justify-between">
+        <div className="flex min-w-0 flex-col gap-2.5 sm:flex-row sm:flex-wrap sm:items-center">
+          <PartyMultiSelect
+            parties={parties}
+            selectedPartyIds={selectedPartyIds}
+            onChange={setSelectedPartyIds}
+            placeholder="Filter by Counterparty…"
           />
-          <span className="whitespace-nowrap">Include Inactive</span>
-        </label>
+          <DateRangeFilter
+            from={dateFrom}
+            to={dateTo}
+            onFromChange={setDateFrom}
+            onToChange={setDateTo}
+            onClear={clearDates}
+          />
+          <select
+            className="filter-select"
+            aria-label="Filter by status"
+            value={statusFilter}
+            onChange={(e) => setStatusFilter(e.target.value)}
+          >
+            <option value="">All statuses</option>
+            <option value="CONTRACT_OPEN">Open</option>
+            <option value="CLOSED">Closed</option>
+            <option value="CANCELLED">Cancelled</option>
+          </select>
+        </div>
+        <div className="flex shrink-0 items-center justify-between gap-2 sm:justify-start">
+          <button
+            type="button"
+            onClick={() => setSortAsc(!sortAsc)}
+            title={sortAsc ? 'Sorted: Oldest first (Chronological)' : 'Sorted: Newest first'}
+            className="inline-flex h-10 items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 text-[13px] font-medium text-slate-700 shadow-xs transition-colors hover:border-slate-300 hover:bg-slate-50"
+          >
+            <ArrowUpDown size={14} className="text-slate-400" />
+            {sortAsc ? 'Oldest first' : 'Newest first'}
+          </button>
+          <label className="inline-flex h-10 cursor-pointer select-none items-center gap-2 rounded-lg border border-slate-200 bg-white px-3 text-[13px] font-medium text-slate-700 shadow-xs transition-colors hover:border-slate-300 hover:bg-slate-50">
+            <input
+              type="checkbox"
+              checked={includeHistorical}
+              onChange={(e) => setIncludeHistorical(e.target.checked)}
+              className="h-4 w-4 cursor-pointer rounded border-slate-300 accent-brand-600"
+            />
+            <span className="whitespace-nowrap">Include Inactive</span>
+          </label>
+        </div>
       </div>
       <CardBody>
         {!company && (
