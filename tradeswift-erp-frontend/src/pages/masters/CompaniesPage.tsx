@@ -1,11 +1,13 @@
 import { useCallback, useEffect, useState } from 'react'
-import { Plus, Pencil, Trash2, RefreshCw } from 'lucide-react'
+import { Plus, Pencil, Trash2, RefreshCw, Landmark } from 'lucide-react'
 import { mastersApi, ApiClientError } from '../../api/client'
 import type { Company } from '../../types'
 import { useSelectedCompany } from '../../context/SelectedCompanyContext'
-import { Card, CardBody, CardHeader } from '../../components/Card'
+import { Card, CardBody } from '../../components/Card'
+import { PageHeader } from '../../components/PageHeader'
 import { Button } from '../../components/Button'
 import { DataTable } from '../../components/DataTable'
+import { TableSkeleton } from '../../components/Skeleton'
 import { Modal, FormField, inputClass, Alert } from '../../components/Modal'
 import { Badge } from '../../components/Badge'
 import { useActiveUser } from '../../context/UserContext'
@@ -128,11 +130,12 @@ export function CompaniesPage() {
   }
 
   return (
-    <Card>
-      <CardHeader
+    <div className="mx-auto max-w-7xl space-y-6">
+      <PageHeader
+        icon={Landmark}
         title="Company"
-        subtitle="Select one company — that company is used across the whole ERP"
-        action={
+        description="Select one company. That company is used across the whole ERP."
+      >
           <div className="flex gap-2">
             <Button variant="secondary" size="sm" onClick={load} disabled={loading} title="Reload companies">
               <RefreshCw size={16} className={loading ? 'animate-spin text-brand-600' : ''} />
@@ -143,12 +146,12 @@ export function CompaniesPage() {
               </Button>
             )}
           </div>
-        }
-      />
+      </PageHeader>
+      <Card>
       <CardBody>
         {error && !modalOpen && <Alert message={error} />}
         {loading ? (
-          <div className="py-12 text-center text-sm text-slate-500">Loading…</div>
+          <TableSkeleton rows={6} columns={5} />
         ) : (
           <DataTable
             columns={[
@@ -261,5 +264,6 @@ export function CompaniesPage() {
         </div>
       </Modal>
     </Card>
+    </div>
   )
 }

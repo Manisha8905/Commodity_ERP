@@ -1,15 +1,17 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { Plus, Pencil, Trash2, RefreshCw, Download, FileCheck, Lock, Upload, ShieldCheck, History, Power, PowerOff } from 'lucide-react'
+import { Plus, Pencil, Trash2, RefreshCw, Download, FileCheck, Lock, Upload, ShieldCheck, History, Power, PowerOff, Building2 } from 'lucide-react'
 import { mastersApi, ApiClientError } from '../../api/client'
 import type { CustomerType, Party } from '../../types'
 import { useSelectedCompany } from '../../context/SelectedCompanyContext'
-import { Card, CardBody, CardHeader } from '../../components/Card'
+import { Card, CardBody } from '../../components/Card'
+import { PageHeader } from '../../components/PageHeader'
 import { Button } from '../../components/Button'
 import { DataTable } from '../../components/DataTable'
 import { Modal, FormField, inputClass, Alert } from '../../components/Modal'
 import { Badge } from '../../components/Badge'
 import { ChangeLogModal } from '../../components/ChangeLogModal'
+import { TableSkeleton } from '../../components/Skeleton'
 import { BulkImportModal } from '../../components/BulkImportModal'
 import { useActiveUser } from '../../context/UserContext'
 
@@ -251,15 +253,16 @@ export function PartiesPage() {
   }
 
   return (
-    <Card>
-      <CardHeader
+    <div className="mx-auto max-w-7xl space-y-6">
+      <PageHeader
+        icon={Building2}
         title="Party"
-        subtitle={
+        description={
           company
             ? `Parties for ${company.name}`
             : 'Clients and counterparties linked to the selected company'
         }
-        action={
+      >
           <div className="flex gap-2">
             <Button variant="secondary" size="sm" onClick={load} disabled={loading} title="Reload parties">
               <RefreshCw size={16} className={loading ? 'animate-spin text-brand-600' : ''} />
@@ -281,8 +284,8 @@ export function PartiesPage() {
               </>
             )}
           </div>
-        }
-      />
+      </PageHeader>
+      <Card>
       <CardBody>
         {!company && !loading && (
           <Alert message="Select a company in Masters → Company (checkbox), then add parties." />
@@ -301,7 +304,7 @@ export function PartiesPage() {
         {error && !modalOpen && <Alert message={error} />}
 
         {loading ? (
-          <div className="py-12 text-center text-sm text-slate-500">Loading…</div>
+          <TableSkeleton rows={6} columns={6} />
         ) : (
           <DataTable
             columns={[
@@ -689,5 +692,6 @@ export function PartiesPage() {
         onSuccess={load}
       />
     </Card>
+    </div>
   )
 }

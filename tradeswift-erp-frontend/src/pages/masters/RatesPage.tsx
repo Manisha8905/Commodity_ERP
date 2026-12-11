@@ -1,8 +1,10 @@
 import { useCallback, useEffect, useState } from 'react'
-import { Plus, Pencil, Trash2, RefreshCw, ShieldCheck, History, Upload, Power, PowerOff } from 'lucide-react'
+import { Plus, Pencil, Trash2, RefreshCw, ShieldCheck, History, Upload, Power, PowerOff, TrendingUp } from 'lucide-react'
 import { mastersApi, ApiClientError } from '../../api/client'
 import { ChangeLogModal } from '../../components/ChangeLogModal'
 import { BulkImportModal } from '../../components/BulkImportModal'
+import { TableSkeleton } from '../../components/Skeleton'
+import { PageHeader } from '../../components/PageHeader'
 import type {
   Commodity,
   CustomerType,
@@ -12,7 +14,7 @@ import type {
   RateMaster,
   RateType,
 } from '../../types'
-import { Card, CardBody, CardHeader } from '../../components/Card'
+import { Card, CardBody } from '../../components/Card'
 import { Button } from '../../components/Button'
 import { DataTable } from '../../components/DataTable'
 import { Modal, FormField, inputClass, Alert } from '../../components/Modal'
@@ -180,11 +182,12 @@ export function RatesPage() {
   }
 
   return (
-    <Card>
-      <CardHeader
+    <div className="mx-auto max-w-7xl space-y-6">
+      <PageHeader
+        icon={TrendingUp}
         title="Billing Rate"
-        subtitle="Party + commodity default billing rates (fixed or percentage) and brokerage"
-        action={
+        description="Party and commodity default billing rates (fixed or percentage) and brokerage."
+      >
           <div className="flex gap-2">
             <Button variant="secondary" size="sm" onClick={load} disabled={loading} title="Reload billing rates">
               <RefreshCw size={16} className={loading ? 'animate-spin text-brand-600' : ''} />
@@ -205,12 +208,12 @@ export function RatesPage() {
               </>
             )}
           </div>
-        }
-      />
+      </PageHeader>
+      <Card>
       <CardBody>
         {error && !modalOpen && <Alert message={error} />}
         {loading ? (
-          <div className="py-12 text-center text-sm text-slate-500">Loading…</div>
+          <TableSkeleton rows={6} columns={6} />
         ) : (
           <DataTable
             columns={[
@@ -503,5 +506,6 @@ export function RatesPage() {
         onSuccess={load}
       />
     </Card>
+    </div>
   )
 }

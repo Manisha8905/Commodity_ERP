@@ -6,6 +6,7 @@ import {
   RefreshCw,
 } from 'lucide-react'
 import { reportsApi, ApiClientError } from '../api/client'
+import { ListSkeleton } from './Skeleton'
 import type { PartyLedgerResponse } from '../types'
 import { Card, CardBody, CardHeader } from './Card'
 import { formatDateDmy } from '../lib/dates'
@@ -88,11 +89,11 @@ export function PartyLedgerPanel({
             type="button"
             onClick={() => fetchLedger(selectedPartyId)}
             disabled={loading}
-            className="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium rounded-md text-slate-700 bg-slate-100 hover:bg-slate-200 transition-colors disabled:opacity-50"
+            className="inline-flex items-center justify-center rounded-md bg-slate-100 px-2 py-1.5 text-xs font-medium text-slate-700 transition-colors hover:bg-slate-200 disabled:opacity-50"
             title="Sync Ledger"
+            aria-label="Sync Ledger"
           >
             <RefreshCw size={13} className={loading ? 'animate-spin text-blue-600' : ''} />
-            <span>{loading ? 'Syncing…' : 'Sync'}</span>
           </button>
         }
       />
@@ -128,10 +129,7 @@ export function PartyLedgerPanel({
 
         {/* Loading / Error / Data States */}
         {loading && !ledger ? (
-          <div className="py-12 flex flex-col items-center justify-center text-slate-400 gap-2">
-            <RefreshCw size={24} className="animate-spin text-blue-500" />
-            <span className="text-xs">Fetching real-time ledger & balances…</span>
-          </div>
+          <ListSkeleton rows={3} />
         ) : error ? (
           <div className="rounded-lg bg-rose-50 border border-rose-200 p-4 text-xs text-rose-800 flex items-start gap-2">
             <AlertCircle size={16} className="text-rose-600 shrink-0 mt-0.5" />

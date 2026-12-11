@@ -550,7 +550,7 @@ export function BulkImportModal({
                     <span className="text-emerald-700 font-semibold">✓ Ready to import</span>
                   </div>
                   <div className="max-h-60 overflow-auto rounded-lg border border-slate-200 bg-white">
-                    <table className="w-full text-left text-xs">
+                    <table className="w-full min-w-[760px] text-left text-xs">
                       <thead className="sticky top-0 bg-slate-100 text-slate-700 font-semibold">
                         {entityType === 'Party' ? (
                           <tr>

@@ -161,7 +161,7 @@ export function BillGeneratePage() {
   }
 
   return (
-    <div className="space-y-6">
+    <div className="mx-auto max-w-7xl space-y-6">
       <Link
         to="/billing"
         className="inline-flex items-center gap-2 text-sm text-slate-500 hover:text-brand-600"
@@ -348,7 +348,7 @@ export function BillGeneratePage() {
               </div>
 
               <div className="mt-6 flex justify-end">
-                <Button onClick={generate} disabled={saving || selected.size === 0}>
+                <Button className="w-full sm:w-auto" onClick={generate} disabled={saving || selected.size === 0}>
                   {saving ? 'Generating…' : 'Generate Invoice'}
                 </Button>
               </div>

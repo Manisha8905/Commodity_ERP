@@ -1,8 +1,10 @@
 import { useCallback, useEffect, useState, type ReactNode } from 'react'
-import { Plus, Pencil, Trash2, RefreshCw } from 'lucide-react'
+import { Plus, Pencil, Trash2, RefreshCw, Layers, type LucideIcon } from 'lucide-react'
 import { Button } from './Button'
-import { Card, CardBody, CardHeader } from './Card'
+import { Card, CardBody } from './Card'
+import { PageHeader } from './PageHeader'
 import { DataTable } from './DataTable'
+import { TableSkeleton } from './Skeleton'
 import { Modal, Alert, FormField, inputClass } from './Modal'
 import { Badge } from './Badge'
 import { ApiClientError } from '../api/client'
@@ -21,6 +23,7 @@ export interface FieldConfig {
 interface MasterCrudProps<T extends { id: string; is_active: boolean }> {
   title: string
   subtitle: string
+  icon?: LucideIcon
   fields: FieldConfig[]
   columns: { key: string; label: string; render?: (row: T) => ReactNode }[]
   listFn: () => Promise<T[]>
@@ -36,6 +39,7 @@ interface MasterCrudProps<T extends { id: string; is_active: boolean }> {
 export function MasterCrud<T extends { id: string; is_active: boolean }>({
   title,
   subtitle,
+  icon = Layers,
   fields,
   columns,
   listFn,
@@ -167,11 +171,8 @@ export function MasterCrud<T extends { id: string; is_active: boolean }>({
   ]
 
   return (
-    <Card>
-      <CardHeader
-        title={title}
-        subtitle={subtitle}
-        action={
+    <div className="mx-auto max-w-7xl space-y-6">
+      <PageHeader icon={icon} title={title} description={subtitle}>
           <div className="flex gap-2">
             <Button variant="secondary" size="sm" onClick={load} disabled={loading} title="Reload records">
               <RefreshCw size={16} className={loading ? 'animate-spin text-brand-600' : ''} />
@@ -182,12 +183,12 @@ export function MasterCrud<T extends { id: string; is_active: boolean }>({
               </Button>
             )}
           </div>
-        }
-      />
+      </PageHeader>
+      <Card>
       <CardBody>
         {error && !modalOpen && <Alert message={error} />}
         {loading ? (
-          <div className="py-12 text-center text-sm text-slate-500">Loading…</div>
+          <TableSkeleton rows={6} columns={Math.min(columns.length + 1, 6)} />
         ) : (
           <DataTable
             columns={tableColumns as { key: string; label: string; render?: (row: Record<string, unknown>) => ReactNode }[]}
@@ -248,6 +249,7 @@ export function MasterCrud<T extends { id: string; is_active: boolean }>({
           </Button>
         </div>
       </Modal>
-    </Card>
+      </Card>
+    </div>
   )
 }

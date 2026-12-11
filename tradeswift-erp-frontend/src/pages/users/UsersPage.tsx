@@ -18,6 +18,7 @@ import { useActiveUser } from '../../context/UserContext'
 import { Button } from '../../components/Button'
 import { Modal, Alert } from '../../components/Modal'
 import { Card } from '../../components/Card'
+import { PageHeader } from '../../components/PageHeader'
 
 export function UsersPage() {
   const { users, currentUser, isAdmin, refreshUsers, switchUser, loading, error: contextError } = useActiveUser()
@@ -208,35 +209,30 @@ export function UsersPage() {
 
   return (
     <div className="mx-auto max-w-7xl space-y-6">
-      {/* Header Banner */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-6 rounded-xl border border-slate-200/80 shadow-sm">
-        <div className="flex items-start gap-3">
-          <div className="p-2.5 rounded-xl bg-brand-50 border border-brand-200 text-brand-700 mt-1">
-            <Users size={26} />
-          </div>
-          <div>
-            <div className="flex items-center gap-2">
-              <h1 className="text-xl font-bold text-slate-900">User Management</h1>
-              <span className="px-2.5 py-0.5 text-[10px] font-bold rounded-full bg-slate-100 text-slate-700 border border-slate-200">
-                RBAC ACCESS CONTROL
-              </span>
-            </div>
-            <p className="text-xs text-slate-500 mt-1">
-              Manage system users and access roles: <strong>Admin</strong> (full access & approval gate) and <strong>Employee</strong> (read-only; edits require Admin approval).
-            </p>
-          </div>
-        </div>
-
-        <div className="flex items-center gap-3">
+      <PageHeader
+        icon={Users}
+        title="User Management"
+        badge={
+          <span className="rounded-full border border-slate-200 bg-slate-100 px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-slate-600">
+            RBAC Access Control
+          </span>
+        }
+        description={
+          <>
+            Manage system users and access roles: <strong className="font-semibold text-slate-700">Admin</strong> (full access and approval gate) and <strong className="font-semibold text-slate-700">Employee</strong> (read-only; edits need Admin approval).
+          </>
+        }
+      >
+        <div className="flex w-full flex-wrap items-center gap-3 sm:w-auto sm:flex-nowrap sm:shrink-0">
           <Button
             variant="secondary"
             onClick={handleRefresh}
             disabled={loading || refreshing}
-            className="flex items-center gap-1.5"
+            className="flex items-center justify-center px-2.5"
             title="Reload user accounts"
+            aria-label="Reload user accounts"
           >
             <RefreshCw size={15} className={refreshing || loading ? 'animate-spin text-brand-600' : ''} />
-            Refresh
           </Button>
           <Button
             onClick={openCreateModal}
@@ -246,7 +242,7 @@ export function UsersPage() {
             Add New User
           </Button>
         </div>
-      </div>
+      </PageHeader>
 
       {feedback && (
         <Alert
@@ -324,7 +320,7 @@ export function UsersPage() {
           />
         </div>
 
-        <div className="flex items-center gap-2 w-full sm:w-auto justify-end flex-wrap">
+        <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto sm:justify-end">
           <div className="flex items-center gap-1 bg-slate-100 p-1 rounded-lg border border-slate-200">
             <button
               type="button"
@@ -370,16 +366,16 @@ export function UsersPage() {
       {/* Users Table */}
       <Card className="border-slate-200 shadow-sm overflow-hidden">
         <div className="overflow-x-auto">
-          <table className="w-full text-left text-xs border-collapse">
+          <table className="w-full min-w-[880px] border-collapse text-left text-xs">
             <thead className="bg-slate-50 border-b border-slate-200 text-slate-600 font-semibold uppercase tracking-wider text-[11px]">
               <tr>
-                <th className="py-3 px-4">User Details</th>
-                <th className="py-3 px-4">Role & Access Type</th>
-                <th className="py-3 px-4">Designation</th>
-                <th className="py-3 px-4">Email</th>
-                <th className="py-3 px-4">Operational Rights</th>
-                <th className="py-3 px-4">Status</th>
-                <th className="py-3 px-4 text-right">Actions</th>
+                <th className="whitespace-nowrap py-3 px-4">User Details</th>
+                <th className="whitespace-nowrap py-3 px-4">Role & Access Type</th>
+                <th className="whitespace-nowrap py-3 px-4">Designation</th>
+                <th className="whitespace-nowrap py-3 px-4">Email</th>
+                <th className="whitespace-nowrap py-3 px-4">Operational Rights</th>
+                <th className="whitespace-nowrap py-3 px-4">Status</th>
+                <th className="whitespace-nowrap py-3 px-4 text-right">Actions</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">

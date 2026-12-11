@@ -12,6 +12,8 @@ import {
   XCircle,
   AlertTriangle,
 } from 'lucide-react'
+import { ListSkeleton } from '../../components/Skeleton'
+import { PageHeader } from '../../components/PageHeader'
 import { approvalsApi, ApiClientError } from '../../api/client'
 import type { ApprovalRequest, FieldDiffItem } from '../../types'
 import { Card } from '../../components/Card'
@@ -127,29 +129,18 @@ export function ApprovalsPage() {
 
   return (
     <div className="mx-auto max-w-6xl space-y-6">
-      {/* Top Header Card */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-6 rounded-xl border border-slate-200/80 shadow-sm">
-        <div className="flex items-start gap-3">
-          <div className="p-2.5 rounded-xl bg-indigo-50 border border-indigo-200 text-indigo-700 mt-1">
-            <ShieldCheck size={26} />
-          </div>
-          <div>
-            <div className="flex items-center gap-2">
-              <h1 className="text-xl font-bold text-slate-900">
-                Supervisor Authorization Gate
-              </h1>
-              <span className="px-2 py-0.5 text-[10px] font-bold rounded-full bg-indigo-100 text-indigo-800 border border-indigo-200">
-                MULTI-GATE WORKFLOW
-              </span>
-            </div>
-            <p className="text-xs text-slate-500 mt-0.5">
-              Review and authorize sensitive master data changes (Bank Accounts, GST, Rates) staged by employees
-            </p>
-          </div>
-        </div>
-
+      <PageHeader
+        icon={ShieldCheck}
+        title="Supervisor Authorization Gate"
+        badge={
+          <span className="rounded-full border border-slate-200 bg-slate-100 px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-slate-600">
+            Multi-Gate Workflow
+          </span>
+        }
+        description="Review and authorize sensitive master data changes (bank accounts, GST, rates) staged by employees."
+      >
         {/* Dynamic Supervisor Profile Selector */}
-        <div className="flex items-center gap-3 bg-slate-50 border border-slate-200 px-3.5 py-2 rounded-lg shrink-0">
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-slate-200 bg-slate-50 px-3.5 py-2 sm:shrink-0">
           <div className="text-right">
             <div className="text-[10px] font-semibold text-slate-400 uppercase tracking-wider">
               Authorizing Supervisor
@@ -203,7 +194,7 @@ export function ApprovalsPage() {
             )}
           </div>
         </div>
-      </div>
+      </PageHeader>
 
       {/* Employee Read-Only Warning Banner */}
       {isEmployee && (
@@ -230,7 +221,7 @@ export function ApprovalsPage() {
 
       {/* Filter Tabs & Refresh */}
       <div className="flex items-center justify-between gap-4 flex-wrap">
-        <div className="flex items-center gap-1.5 bg-slate-100 p-1 rounded-lg border border-slate-200/80">
+        <div className="flex flex-wrap items-center gap-1.5 rounded-lg border border-slate-200/80 bg-slate-100 p-1">
           <button
             type="button"
             onClick={() => setStatusFilter('PENDING')}
@@ -290,19 +281,17 @@ export function ApprovalsPage() {
           size="sm"
           onClick={loadRequests}
           disabled={loading}
-          className="flex items-center gap-1"
+          className="flex items-center justify-center px-2.5"
+          title="Reload approval requests"
+          aria-label="Reload approval requests"
         >
           <RefreshCw size={14} className={loading ? 'animate-spin text-blue-600' : ''} />
-          {loading ? 'Refreshing…' : 'Refresh'}
         </Button>
       </div>
 
       {/* Requests List */}
       {loading ? (
-        <div className="py-16 text-center text-slate-400 flex flex-col items-center justify-center gap-2">
-          <RefreshCw size={24} className="animate-spin text-indigo-500" />
-          <span className="text-xs">Loading staged change requests…</span>
-        </div>
+        <ListSkeleton rows={3} />
       ) : requests.length === 0 ? (
         <Card className="p-12 text-center border-dashed border-slate-300">
           <div className="flex flex-col items-center justify-center gap-2">
@@ -340,7 +329,7 @@ export function ApprovalsPage() {
                     : 'border-slate-200 bg-slate-50/50 opacity-90'
                 }`}
               >
-                <div className="p-5">
+                                  <div className="p-4 sm:p-5">
                   {/* Card Header */}
                   <div className="flex flex-wrap items-start justify-between gap-3 border-b border-slate-100 pb-3.5">
                     <div className="flex items-start gap-2.5">
@@ -402,7 +391,7 @@ export function ApprovalsPage() {
                       Proposed Master Data Changes (Before vs After)
                     </div>
                     <div className="overflow-x-auto rounded-lg border border-slate-200">
-                      <table className="w-full text-left text-xs border-collapse">
+                      <table className="w-full min-w-[540px] border-collapse text-left text-xs">
                         <thead className="bg-slate-50 border-b border-slate-200 text-slate-600 font-semibold">
                           <tr>
                             <th className="py-2 px-3 w-1/3">Field Name</th>
@@ -452,15 +441,15 @@ export function ApprovalsPage() {
                           </span>
                         </div>
                       ) : (
-                        <div className="flex items-center gap-2">
+                        <div className="flex flex-wrap items-center gap-2">
                           {rejectingId === req.id ? (
-                            <div className="flex items-center gap-2">
+                            <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto">
                               <input
                                 type="text"
                                 placeholder="Reason for rejection (optional)…"
                                 value={rejectReason}
                                 onChange={(e) => setRejectReason(e.target.value)}
-                                className="text-xs px-2.5 py-1.5 rounded-lg border border-slate-300 w-56 focus:outline-none focus:ring-1 focus:ring-rose-500"
+                                className="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs focus:outline-none focus:ring-1 focus:ring-rose-500 sm:w-56"
                               />
                               <Button
                                 variant="danger"

@@ -1,10 +1,12 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { Plus, Pencil, Trash2, RefreshCw } from 'lucide-react'
+import { Plus, Pencil, Trash2, RefreshCw, Contact as ContactIcon } from 'lucide-react'
 import { mastersApi, ApiClientError } from '../../api/client'
 import type { Contact, Party } from '../../types'
-import { Card, CardBody, CardHeader } from '../../components/Card'
+import { Card, CardBody } from '../../components/Card'
+import { PageHeader } from '../../components/PageHeader'
 import { Button } from '../../components/Button'
 import { DataTable } from '../../components/DataTable'
+import { TableSkeleton } from '../../components/Skeleton'
 import { Modal, FormField, inputClass, Alert } from '../../components/Modal'
 import { Badge } from '../../components/Badge'
 
@@ -109,11 +111,12 @@ export function ContactsPage() {
   }
 
   return (
-    <Card>
-      <CardHeader
+    <div className="mx-auto max-w-7xl space-y-6">
+      <PageHeader
+        icon={ContactIcon}
         title="Contact Master"
-        subtitle="Contact persons linked to parties / companies"
-        action={
+        description="Contact persons linked to parties and companies."
+      >
           <div className="flex gap-2">
             <Button variant="secondary" size="sm" onClick={load} disabled={loading} title="Reload contacts">
               <RefreshCw size={16} className={loading ? 'animate-spin text-brand-600' : ''} />
@@ -124,12 +127,12 @@ export function ContactsPage() {
               </Button>
             )}
           </div>
-        }
-      />
+      </PageHeader>
+      <Card>
       <CardBody>
         {error && !modalOpen && <Alert message={error} />}
         {loading ? (
-          <div className="py-12 text-center text-sm text-slate-500">Loading…</div>
+          <TableSkeleton rows={6} columns={5} />
         ) : (
           <DataTable
             columns={[
@@ -246,5 +249,6 @@ export function ContactsPage() {
         </div>
       </Modal>
     </Card>
+    </div>
   )
 }
