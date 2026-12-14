@@ -265,57 +265,57 @@ export function UsersPage() {
       {contextError && <Alert message={contextError} />}
 
       {/* Metrics Row */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <Card className="p-4 border-slate-200">
+      <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+        <Card className="p-3 sm:p-4 border-slate-200">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Total Users</p>
               <h3 className="text-2xl font-bold text-slate-900 mt-1">{users.length}</h3>
             </div>
-            <div className="p-3 bg-slate-100 rounded-xl text-slate-600">
+            <div className="hidden shrink-0 rounded-xl p-3 sm:block bg-slate-100 rounded-xl text-slate-600">
               <Users size={22} />
             </div>
           </div>
-          <p className="text-[11px] text-slate-500 mt-2">All configured enterprise accounts</p>
+          <p className="text-[11px] text-slate-500 mt-2 hidden sm:block">All configured enterprise accounts</p>
         </Card>
 
-        <Card className="p-4 border-indigo-200 bg-indigo-50/20">
+        <Card className="p-3 sm:p-4 border-indigo-200 bg-indigo-50/20">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-xs font-semibold text-indigo-700 uppercase tracking-wider">Administrators</p>
               <h3 className="text-2xl font-bold text-indigo-950 mt-1">{adminCount}</h3>
             </div>
-            <div className="p-3 bg-indigo-100 rounded-xl text-indigo-700">
+            <div className="hidden shrink-0 rounded-xl p-3 sm:block bg-indigo-100 rounded-xl text-indigo-700">
               <Shield size={22} />
             </div>
           </div>
-          <p className="text-[11px] text-indigo-700/80 mt-2">Full access & supervisor authorization</p>
+          <p className="text-[11px] text-indigo-700/80 mt-2 hidden sm:block">Full access & supervisor authorization</p>
         </Card>
 
-        <Card className="p-4 border-amber-200 bg-amber-50/20">
+        <Card className="p-3 sm:p-4 border-amber-200 bg-amber-50/20">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-xs font-semibold text-amber-800 uppercase tracking-wider">Employees</p>
               <h3 className="text-2xl font-bold text-amber-950 mt-1">{employeeCount}</h3>
             </div>
-            <div className="p-3 bg-amber-100 rounded-xl text-amber-700">
+            <div className="hidden shrink-0 rounded-xl p-3 sm:block bg-amber-100 rounded-xl text-amber-700">
               <UserCheck size={22} />
             </div>
           </div>
-          <p className="text-[11px] text-amber-800/80 mt-2">Read-only; edits require Admin approval</p>
+          <p className="text-[11px] text-amber-800/80 mt-2 hidden sm:block">Read-only; edits require Admin approval</p>
         </Card>
 
-        <Card className="p-4 border-emerald-200 bg-emerald-50/20">
+        <Card className="p-3 sm:p-4 border-emerald-200 bg-emerald-50/20">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-xs font-semibold text-emerald-700 uppercase tracking-wider">Active Status</p>
               <h3 className="text-2xl font-bold text-emerald-950 mt-1">{activeCount}</h3>
             </div>
-            <div className="p-3 bg-emerald-100 rounded-xl text-emerald-700">
+            <div className="hidden shrink-0 rounded-xl p-3 sm:block bg-emerald-100 rounded-xl text-emerald-700">
               <CheckCircle2 size={22} />
             </div>
           </div>
-          <p className="text-[11px] text-emerald-700/80 mt-2">Active logins available</p>
+          <p className="text-[11px] text-emerald-700/80 mt-2 hidden sm:block">Active logins available</p>
         </Card>
       </div>
 
@@ -378,7 +378,7 @@ export function UsersPage() {
       {/* Users Table */}
       <Card className="border-slate-200 shadow-sm overflow-hidden">
         <div className="overflow-x-auto">
-          <table className="w-full min-w-[880px] border-collapse text-left text-xs">
+          <table className="stack-table w-full min-w-[880px] border-collapse text-left text-xs">
             <thead className="bg-slate-50 border-b border-slate-200 text-slate-600 font-semibold uppercase tracking-wider text-[11px]">
               <tr>
                 <th className="whitespace-nowrap py-3 px-4">User Details</th>
@@ -413,7 +413,7 @@ export function UsersPage() {
                         isCurrent ? 'bg-indigo-50/30' : ''
                       }`}
                     >
-                      <td className="py-3 px-4">
+                      <td className="stack-full py-3 px-4">
                         <div className="flex items-center gap-2.5">
                           <div
                             className={`flex h-8 w-8 items-center justify-center rounded-full font-bold text-xs ${
@@ -440,7 +440,7 @@ export function UsersPage() {
                         </div>
                       </td>
 
-                      <td className="py-3 px-4">
+                      <td data-label="Role" className="py-3 px-4">
                         {u.role === 'ADMIN' ? (
                           <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-indigo-100 text-indigo-800 border border-indigo-200">
                             <Shield size={12} />
@@ -454,15 +454,15 @@ export function UsersPage() {
                         )}
                       </td>
 
-                      <td className="py-3 px-4 text-slate-700 font-medium">
+                      <td data-label="Designation" className="py-3 px-4 text-slate-700 font-medium">
                         {u.designation || <span className="text-slate-400">—</span>}
                       </td>
 
-                      <td className="py-3 px-4 text-slate-600">
+                      <td data-label="Email" className="stack-full py-3 px-4 text-slate-600">
                         {u.email || <span className="text-slate-400">—</span>}
                       </td>
 
-                      <td className="py-3 px-4">
+                      <td data-label="Rights" className="stack-full py-3 px-4">
                         {u.role === 'ADMIN' ? (
                           <span className="text-slate-700 text-[11px]">
                             <strong>Full Access:</strong> Read, Edit, Gate Authorization
@@ -474,7 +474,7 @@ export function UsersPage() {
                         )}
                       </td>
 
-                      <td className="py-3 px-4">
+                      <td data-label="Status" className="py-3 px-4">
                         {u.is_active ? (
                           <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200">
                             <span className="h-1.5 w-1.5 rounded-full bg-emerald-500"></span>
@@ -488,7 +488,7 @@ export function UsersPage() {
                         )}
                       </td>
 
-                      <td className="py-3 px-4 text-right">
+                      <td className="stack-full py-3 px-4 text-right">
                         <div className="flex items-center justify-end gap-1.5">
                           {/* Quick persona switch button */}
                           <button

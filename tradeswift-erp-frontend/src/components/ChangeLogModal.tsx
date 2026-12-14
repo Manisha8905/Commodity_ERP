@@ -189,7 +189,7 @@ export function ChangeLogModal({
 
                   {/* Before vs After Diff Table */}
                   <div className="overflow-x-auto rounded border border-slate-200">
-                    <table className="w-full min-w-[460px] border-collapse text-left text-xs">
+                    <table className="stack-table w-full min-w-[460px] border-collapse text-left text-xs">
                       <thead className="bg-slate-50 border-b border-slate-200 text-slate-600 font-semibold">
                         <tr>
                           <th className="py-1.5 px-3 w-1/3">Field Name</th>
@@ -200,17 +200,17 @@ export function ChangeLogModal({
                       <tbody className="divide-y divide-slate-100 bg-white">
                         {Object.entries(diffs).map(([fieldKey, item]) => (
                           <tr key={fieldKey} className="hover:bg-slate-50/50">
-                            <td className="py-2 px-3 font-medium text-slate-700">
+                            <td data-label="Field" className="stack-full py-2 px-3 font-medium text-slate-700">
                               {item.label || fieldKey.replace(/_/g, ' ').toUpperCase()}
                             </td>
-                            <td className="py-2 px-3">
+                            <td data-label="Previous" className="py-2 px-3">
                               <span className="inline-block px-2 py-0.5 rounded text-[11px] font-mono bg-rose-50 text-rose-700 border border-rose-200">
                                 {item.old != null && String(item.old).trim() !== ''
                                   ? String(item.old)
                                   : '— (Empty)'}
                               </span>
                             </td>
-                            <td className="py-2 px-3">
+                            <td data-label="New" className="py-2 px-3">
                               <span className="inline-block px-2 py-0.5 rounded text-[11px] font-mono bg-emerald-50 text-emerald-700 border border-emerald-200 font-medium">
                                 {item.new != null && String(item.new).trim() !== ''
                                   ? String(item.new)

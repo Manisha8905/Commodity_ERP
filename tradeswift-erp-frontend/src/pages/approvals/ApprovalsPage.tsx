@@ -391,7 +391,7 @@ export function ApprovalsPage() {
                       Proposed Master Data Changes (Before vs After)
                     </div>
                     <div className="overflow-x-auto rounded-lg border border-slate-200">
-                      <table className="w-full min-w-[540px] border-collapse text-left text-xs">
+                      <table className="stack-table w-full min-w-[540px] border-collapse text-left text-xs">
                         <thead className="bg-slate-50 border-b border-slate-200 text-slate-600 font-semibold">
                           <tr>
                             <th className="py-2 px-3 w-1/3">Field Name</th>
@@ -402,13 +402,13 @@ export function ApprovalsPage() {
                         <tbody className="divide-y divide-slate-100">
                           {Object.entries(diffs).map(([fieldKey, diff]) => (
                             <tr key={fieldKey} className="hover:bg-slate-50/50">
-                              <td className="py-2 px-3 font-semibold text-slate-800">
+                              <td data-label="Field" className="stack-full py-2 px-3 font-semibold text-slate-800">
                                 {diff.label || fieldKey}
                               </td>
-                              <td className="py-2 px-3 text-rose-800 bg-rose-50/40 font-mono">
+                              <td data-label="Before" className="py-2 px-3 text-rose-800 bg-rose-50/40 font-mono">
                                 {diff.old ? String(diff.old) : <em className="text-slate-400 not-italic">None / Empty</em>}
                               </td>
-                              <td className="py-2 px-3 font-bold text-emerald-900 bg-emerald-50/40 font-mono">
+                              <td data-label="After" className="py-2 px-3 font-bold text-emerald-900 bg-emerald-50/40 font-mono">
                                 {diff.new ? String(diff.new) : <em className="text-slate-400 not-italic">Cleared</em>}
                               </td>
                             </tr>

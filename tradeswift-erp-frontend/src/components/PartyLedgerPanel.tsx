@@ -243,7 +243,7 @@ export function PartyLedgerPanel({
                 </div>
               ) : (
                 <div className="overflow-x-auto rounded-lg border border-slate-200">
-                  <table className="w-full text-left text-xs border-collapse">
+                  <table className="stack-table w-full text-left text-xs border-collapse">
                     <thead className="bg-slate-50 border-b border-slate-200 text-slate-600 font-semibold">
                       <tr>
                         <th className="py-2 px-2.5">Contract No.</th>
@@ -264,7 +264,7 @@ export function PartyLedgerPanel({
                               isCurrent ? 'bg-amber-50/50 font-medium' : ''
                             }`}
                           >
-                            <td className="py-2 px-2.5 whitespace-nowrap">
+                            <td className="stack-full py-2 px-2.5 whitespace-nowrap">
                               <div className="flex items-center gap-1.5">
                                 <span className="font-semibold text-slate-800">
                                   #{c.contract_no}
@@ -279,19 +279,19 @@ export function PartyLedgerPanel({
                                 {c.commodity_name || 'Commodity'} · {c.role}
                               </div>
                             </td>
-                            <td className="py-2 px-2 whitespace-nowrap text-slate-600">
+                            <td data-label="Date" className="py-2 px-2 whitespace-nowrap text-slate-600">
                               {formatDateDmy(c.contract_date)}
                             </td>
-                            <td className="py-2 px-2 text-right whitespace-nowrap text-slate-700">
+                            <td data-label="Total Value" className="py-2 px-2 text-right whitespace-nowrap text-slate-700">
                               {formatInr(c.total_value)}
                             </td>
-                            <td className="py-2 px-2 text-right whitespace-nowrap text-slate-700">
+                            <td data-label="Pending Payment" className="py-2 px-2 text-right whitespace-nowrap text-slate-700">
                               {formatInr(c.pending_payment)}
                             </td>
-                            <td className="py-2 px-2 text-right whitespace-nowrap text-slate-500">
+                            <td data-label="Adjustments" className="py-2 px-2 text-right whitespace-nowrap text-slate-500">
                               {formatInr(c.adjustments)}
                             </td>
-                            <td className="py-2 px-2.5 text-right whitespace-nowrap font-bold text-slate-900">
+                            <td data-label="Net Due" className="py-2 px-2.5 text-right whitespace-nowrap font-bold text-slate-900">
                               {formatInr(c.net_due)}
                             </td>
                           </tr>
