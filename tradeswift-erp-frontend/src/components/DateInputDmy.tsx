@@ -98,15 +98,16 @@ export function DateInputDmy({
       >
         <Calendar size={16} />
       </button>
-      {/* Hidden native date input: only used to show the browser's calendar picker */}
+      {/* Transparent native date input over the icon: iOS/Android open their picker on tap, desktop uses showPicker() */}
       <input
         ref={pickerRef}
         type="date"
         tabIndex={-1}
         aria-hidden="true"
+        onClick={openPicker}
         value={value || ''}
         disabled={disabled}
-        className="pointer-events-none absolute bottom-0 right-0 h-px w-px opacity-0"
+        className={`absolute inset-y-0 right-0 z-10 cursor-pointer opacity-0 disabled:cursor-not-allowed ${bare ? 'w-9' : 'w-10'}`}
         onChange={(e) => {
           const next = e.target.value
           onChange(next)

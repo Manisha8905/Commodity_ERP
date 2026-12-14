@@ -110,8 +110,8 @@ export function Layout() {
       )}
 
       <aside
-        className={`fixed inset-y-0 left-0 z-50 flex w-64 max-w-[85vw] flex-col border-r border-slate-200 bg-white text-slate-600 shadow-2xl transition-transform duration-200 ease-out lg:z-40 lg:w-60 lg:translate-x-0 lg:shadow-none ${
-          mobileMenuOpen ? 'translate-x-0' : '-translate-x-full'
+        className={`fixed inset-y-0 left-0 z-50 flex w-64 max-w-[85vw] flex-col border-r border-slate-200 bg-white text-slate-600 transition-transform duration-200 ease-out lg:z-40 lg:w-60 lg:translate-x-0 lg:shadow-none ${
+          mobileMenuOpen ? 'translate-x-0 shadow-2xl' : '-translate-x-full'
         }`}
       >
         <div className="flex h-16 shrink-0 items-center justify-between gap-2.5 border-b border-slate-100 px-4">
@@ -149,7 +149,7 @@ export function Layout() {
                 end={item.end}
                 onClick={() => setMobileMenuOpen(false)}
                 className={({ isActive }) =>
-                  `group relative flex items-center gap-3 rounded-lg px-3 py-2 text-[13px] font-medium transition-colors duration-150 ${
+                  `group relative flex items-center gap-3 rounded-lg px-3 py-2 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-brand-300 text-[13px] font-medium transition-colors duration-150 ${
                     isActive
                       ? 'bg-brand-50 font-semibold text-brand-800 before:absolute before:inset-y-1.5 before:left-0 before:w-[3px] before:rounded-r before:bg-brand-500'
                       : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'

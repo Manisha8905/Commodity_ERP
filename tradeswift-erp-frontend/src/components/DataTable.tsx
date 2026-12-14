@@ -36,10 +36,14 @@ export function DataTable({
   const titleCol = dataCols.find((c) => c.key === mobileTitleKey) ?? dataCols[0]
   const detailCols = dataCols.filter((c) => c !== titleCol)
 
+  // Tables with many columns use tighter spacing below very wide screens, so they fit without scrolling
+  const dense = columns.length > 8
+  const pad = dense ? 'px-2 first:pl-4 last:pr-3 2xl:px-4' : 'px-4 first:pl-5 last:pr-5'
+
   return (
     <>
-      {/* Phones: one card per row */}
-      <ul className="data-table space-y-3 sm:hidden">
+      {/* Phones & tablets: one card per row */}
+      <ul className="data-table grid grid-cols-1 gap-3 md:grid-cols-2 lg:hidden">
         {rows.map((row, i) => (
           <li
             key={(row.id as string) ?? i}
@@ -64,7 +68,7 @@ export function DataTable({
                     <dt className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">
                       {col.label}
                     </dt>
-                    <dd className="mt-0.5 break-words text-[13px] text-slate-700">{cell(col, row)}</dd>
+                    <dd className="mt-0.5 min-w-0 break-words text-[13px] text-slate-700 [&_.truncate]:max-w-full [&_.truncate]:whitespace-normal">{cell(col, row)}</dd>
                   </div>
                 ))}
               </dl>
@@ -73,8 +77,8 @@ export function DataTable({
         ))}
       </ul>
 
-      {/* Tablet & desktop: table */}
-      <div className="data-table hidden w-full max-w-full overflow-x-auto overscroll-x-contain rounded-xl border border-slate-200 bg-white sm:block">
+      {/* Desktop: table, action column stays visible while scrolling sideways */}
+      <div className="data-table hidden w-full max-w-full overflow-x-auto overscroll-x-contain rounded-xl border border-slate-200 bg-white lg:block">
         <table className="w-full min-w-full text-[13px]">
           <thead>
             <tr className="border-b border-slate-200 bg-slate-50">
@@ -82,7 +86,7 @@ export function DataTable({
                 <th
                   key={col.key}
                   scope="col"
-                  className={`whitespace-nowrap px-4 py-3 text-[11px] font-semibold uppercase tracking-wider text-slate-500 first:pl-5 last:pr-5 ${col.label ? 'text-left' : 'text-right'}`}
+                  className={`whitespace-nowrap py-3 text-[11px] font-semibold uppercase text-slate-500 ${pad} ${dense ? 'tracking-normal 2xl:tracking-wider' : 'tracking-wider'} ${col.label ? 'text-left' : 'sticky right-0 bg-slate-50 text-right'}`}
                 >
                   {col.label}
                 </th>
@@ -93,14 +97,14 @@ export function DataTable({
             {rows.map((row, i) => (
               <tr
                 key={(row.id as string) ?? i}
-                className="transition-colors duration-100 even:bg-slate-50/40 hover:bg-brand-50/50"
+                className="group bg-white transition-colors duration-100 even:bg-[#fbfcfd] hover:bg-[#fffbf0]"
               >
                 {columns.map((col) => (
                   <td
                     key={col.key}
-                    className={`whitespace-nowrap px-4 py-3.5 first:pl-5 last:pr-5 ${
+                    className={`whitespace-nowrap py-3.5 ${pad} ${
                       col === titleCol ? 'font-medium text-slate-900' : 'text-slate-600'
-                    } ${col.label ? '' : 'text-right [&>div]:justify-end'}`}
+                    } ${col.label ? '' : 'sticky right-0 bg-inherit text-right shadow-[-8px_0_8px_-8px_rgba(15,23,42,0.12),3px_0_0_0_#fff] [&>div]:justify-end'}`}
                   >
                     {cell(col, row)}
                   </td>

@@ -58,11 +58,11 @@ export function PartyMultiSelect({
   }
 
   return (
-    <div className="relative block w-full text-left sm:inline-block sm:w-auto" ref={containerRef}>
+    <div className="relative block w-full text-left" ref={containerRef}>
       <button
         type="button"
         onClick={() => setOpen(!open)}
-        className="flex w-full items-center justify-between gap-2 h-10 rounded-lg border border-slate-200 bg-white px-3 text-[13px] text-slate-700 shadow-xs transition-colors hover:border-slate-300 focus:border-brand-500 focus:outline-none focus:ring-[3px] focus:ring-brand-500/15 sm:min-w-[220px] sm:max-w-[300px]"
+        className="flex w-full items-center justify-between gap-2 h-10 rounded-lg border border-slate-200 bg-white px-3 text-[13px] text-slate-700 shadow-xs transition-colors hover:border-slate-300 focus:border-brand-500 focus:outline-none focus:ring-[3px] focus:ring-brand-500/15"
       >
         <span className="truncate">
           {selectedPartyIds.length === 0 ? (

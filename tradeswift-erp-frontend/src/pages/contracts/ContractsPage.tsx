@@ -200,14 +200,15 @@ export function ContractsPage() {
           </div>
       </PageHeader>
       <Card>
-      <div className="flex flex-col gap-3 border-b border-slate-100 bg-slate-50/60 px-3 py-3 sm:px-5 sm:py-4 lg:flex-row lg:items-center lg:justify-between">
-        <div className="flex min-w-0 flex-col gap-2.5 sm:flex-row sm:flex-wrap sm:items-center">
-          <PartyMultiSelect
-            parties={parties}
-            selectedPartyIds={selectedPartyIds}
-            onChange={setSelectedPartyIds}
-            placeholder="Filter by Counterparty…"
-          />
+      <div className="flex flex-col gap-2 border-b border-slate-100 bg-slate-50/60 px-3 py-3 sm:flex-row sm:flex-wrap sm:items-center sm:px-4 sm:py-3.5">
+          <div className="min-w-0 sm:min-w-[150px] sm:flex-1">
+            <PartyMultiSelect
+              parties={parties}
+              selectedPartyIds={selectedPartyIds}
+              onChange={setSelectedPartyIds}
+              placeholder="Counterparty…"
+            />
+          </div>
           <DateRangeFilter
             from={dateFrom}
             to={dateTo}
@@ -226,7 +227,6 @@ export function ContractsPage() {
             <option value="CLOSED">Closed</option>
             <option value="CANCELLED">Cancelled</option>
           </select>
-        </div>
         <div className="flex shrink-0 items-center justify-between gap-2 sm:justify-start">
           <button
             type="button"
