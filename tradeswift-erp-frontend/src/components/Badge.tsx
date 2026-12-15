@@ -19,3 +19,4 @@ export function Badge({ label, tone }: { label: string; tone?: string }) {
     </span>
   )
 }
+
