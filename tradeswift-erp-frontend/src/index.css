@@ -218,7 +218,7 @@ aside nav::-webkit-scrollbar-thumb:hover {
 }
 
 /* Hand-written tables become stacked cards on phones and tablets. Cells carry data-label="Column name". */
-@media screen and (max-width: 1023px) {
+@media screen and (max-width: 1199px) {
   .stack-table {
     display: block;
     width: 100%;
@@ -278,7 +278,7 @@ aside nav::-webkit-scrollbar-thumb:hover {
   }
 }
 
-@media screen and (min-width: 640px) and (max-width: 1023px) {
+@media screen and (min-width: 640px) and (max-width: 1199px) {
   .stack-table tr {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
